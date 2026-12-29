@@ -44,12 +44,13 @@ class ClaimsReader {
 		};
 	}
 
-	// The whole path is tried as one name first, because names such as https://example.com/roles have dots.
+	// Every dot can also be part of a name, as in https://example.com/roles.
 	private static Object find(Map<?, ?> claims, String path) {
 		Object value = claims.get(path);
-		int dot = path.indexOf('.');
-		if (value == null && dot > 0 && claims.get(path.substring(0, dot)) instanceof Map<?, ?> inner) {
-			return find(inner, path.substring(dot + 1));
+		for (int dot = path.indexOf('.'); value == null && dot > 0; dot = path.indexOf('.', dot + 1)) {
+			if (claims.get(path.substring(0, dot)) instanceof Map<?, ?> inner) {
+				value = find(inner, path.substring(dot + 1));
+			}
 		}
 		return value;
 	}

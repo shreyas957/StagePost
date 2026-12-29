@@ -15,10 +15,13 @@ import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.InMemoryOAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -39,13 +42,19 @@ class OAuth2LoginConfiguration {
 	OAuth2ServiceLogin stagePostServiceLogin(ClientRegistrationRepository registrations, StagePostProperties settings) {
 		RestClientClientCredentialsTokenResponseClient tokens = new RestClientClientCredentialsTokenResponseClient();
 		tokens.setRestClient(tokenClient(settings));
+		tokens.addParametersConverter(request -> {
+			MultiValueMap<String, String> more = new LinkedMultiValueMap<>();
+			more.setAll(settings.tokenParameters());
+			return more;
+		});
 		// not a bean, and with its own token store, so that the application's logins stay as they are
+		OAuth2AuthorizedClientService kept = new InMemoryOAuth2AuthorizedClientService(registrations);
 		AuthorizedClientServiceOAuth2AuthorizedClientManager clients = new AuthorizedClientServiceOAuth2AuthorizedClientManager(
-				registrations, new InMemoryOAuth2AuthorizedClientService(registrations));
+				registrations, kept);
 		clients.setAuthorizedClientProvider(OAuth2AuthorizedClientProviderBuilder.builder()
 			.clientCredentials(credentials -> credentials.accessTokenResponseClient(tokens))
 			.build());
-		return new OAuth2ServiceLogin(clients);
+		return new OAuth2ServiceLogin(clients, kept);
 	}
 
 	// Spring Security's own client has no time limits.

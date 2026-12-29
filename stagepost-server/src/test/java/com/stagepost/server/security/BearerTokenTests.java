@@ -14,6 +14,9 @@ import com.stagepost.core.client.ClientService;
 import com.stagepost.core.client.ClientServiceRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -45,7 +48,7 @@ import static org.mockito.Mockito.mock;
 @Import({ SecurityConfiguration.class, SecurityContextCurrentCaller.class, BearerTokenTests.SampleController.class })
 class BearerTokenTests {
 
-	private static final TestLoginProvider provider = new TestLoginProvider();
+	private static final TestLoginProvider provider = new TestLoginProvider(TokenLayout.TOP_LEVEL_LIST);
 
 	@Autowired
 	private MockMvcTester mvc;
@@ -62,9 +65,9 @@ class BearerTokenTests {
 	}
 
 	@Test
-	void personWithRolesFromTheDefaultPlace() {
-		assertThat(send(provider.token(claims -> claims.claim("realm_access",
-				Map.of("roles", List.of("LOAN_OFFICER", "loan-viewer"))))))
+	void personWithRoles() {
+		assertThat(send(provider.token(claims -> claims.claim("roles",
+				List.of("LOAN_OFFICER", "loan-viewer")))))
 			.hasStatusOk();
 		assertThat(controller.caller)
 			.isEqualTo(new Caller("person-01", CallerType.PERSON, Set.of("LOAN_OFFICER", "loan-viewer"), null));
@@ -81,7 +84,7 @@ class BearerTokenTests {
 	void registeredServiceNeverHasRoles() {
 		given(clientServices.findByOauthClientId("lending-service")).willReturn(Optional.of(mock(ClientService.class)));
 		assertThat(send(provider.token(claims -> claims.claim("azp", "lending-service")
-			.claim("realm_access", Map.of("roles", List.of("LOAN_OFFICER")))))).hasStatusOk();
+			.claim("roles", List.of("LOAN_OFFICER"))))).hasStatusOk();
 		assertThat(controller.caller).isEqualTo(Caller.client("lending-service", "lending-service"));
 	}
 
@@ -109,6 +112,18 @@ class BearerTokenTests {
 	@Test
 	void fromAnotherIssuer() {
 		assertRefused(provider.token(claims -> claims.issuer("https://login.example.com")));
+	}
+
+	@ParameterizedTest
+	@NullSource
+	@ValueSource(strings = { "JWT", "at+jwt", "application/at+jwt" })
+	void everyStandardTypeOfAccessToken(String type) {
+		assertThat(send(provider.tokenOfType(type))).hasStatusOk();
+	}
+
+	@Test
+	void anotherTypeOfToken() {
+		assertRefused(provider.tokenOfType("logout+jwt"));
 	}
 
 	@Test
@@ -151,18 +166,18 @@ class BearerTokenTests {
 
 	/** Another provider, reached by changing nothing but settings. */
 	@Nested
-	@TestPropertySource(properties = { "stagepost.security.roles-claim=roles",
+	@TestPropertySource(properties = { "stagepost.security.roles-claim=access.roles",
 			"stagepost.security.person-id-claim=oid", "stagepost.security.client-id-claim=client_id" })
 	class OtherSettings {
 
 		@Test
-		void rolesInAPlainList() {
-			assertCaller(claims -> claims.claim("roles", List.of("LOAN_OFFICER")), Set.of("LOAN_OFFICER"));
+		void rolesInsideAnotherClaim() {
+			assertCaller(claims -> claims.claim("access", Map.of("roles", List.of("LOAN_OFFICER"))), Set.of("LOAN_OFFICER"));
 		}
 
 		@Test
-		void keycloaksPlaceIsNotRead() {
-			assertCaller(claims -> claims.claim("realm_access", Map.of("roles", List.of("LOAN_OFFICER"))), Set.of());
+		void rolesInAnotherPlaceAreNotRead() {
+			assertCaller(claims -> claims.claim("roles", List.of("LOAN_OFFICER")), Set.of());
 		}
 
 		private void assertCaller(Consumer<JWTClaimsSet.Builder> changes, Set<String> roles) {

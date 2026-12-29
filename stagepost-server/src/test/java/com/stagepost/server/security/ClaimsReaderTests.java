@@ -7,6 +7,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -28,6 +30,13 @@ class ClaimsReaderTests {
 	@Test
 	void nameWithDots() {
 		assertThat(roles("https://example.com/roles", Map.of("https://example.com/roles", List.of("X"))))
+			.containsExactly("X");
+	}
+
+	@Test
+	void nameWithDotsInsideAPath() {
+		assertThat(roles("clients.stagepost.web.roles",
+				Map.of("clients", Map.of("stagepost.web", Map.of("roles", List.of("X"))))))
 			.containsExactly("X");
 	}
 
@@ -57,7 +66,7 @@ class ClaimsReaderTests {
 	}
 
 	private static ClaimsReader reader(String rolesClaim) {
-		return new ClaimsReader(new SecuritySettings(rolesClaim, "sub", "azp", "STAGEPOST_ADMIN"));
+		return new ClaimsReader(new SecuritySettings(rolesClaim, "sub", "azp", SignatureAlgorithm.RS256, "STAGEPOST_ADMIN"));
 	}
 
 }

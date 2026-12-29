@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -23,6 +24,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.util.Assert;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
@@ -42,13 +44,21 @@ class SecurityConfiguration {
 	/** The name of the provider under {@code spring.security.oauth2.client.registration}. */
 	private static final String REGISTRATION = "stagepost";
 
+	/** A page that needs no login. */
+	private static final String SIGNED_OUT = "/signed-out";
+
 	private static final Logger log = LoggerFactory.getLogger(SecurityConfiguration.class);
 
 	// The resolver passes both errors to ProblemHandler, so they look like all other errors.
 	@Bean
 	@Order(1)
-	SecurityFilterChain apiSecurity(HttpSecurity http, BearerTokenReader tokens,
+	SecurityFilterChain apiSecurity(HttpSecurity http, BearerTokenReader tokens, OAuth2ResourceServerProperties settings,
 			@Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
+		String prefix = "spring.security.oauth2.resourceserver.jwt.";
+		Assert.hasText(settings.getJwt().getIssuerUri(),
+				() -> "Set " + prefix + "issuer-uri to the address of the login provider");
+		Assert.notEmpty(settings.getJwt().getAudiences(),
+				() -> "Set " + prefix + "audiences, or tokens made for other applications would work here");
 		BearerTokenAuthenticationEntryPoint standardHeader = new BearerTokenAuthenticationEntryPoint();
 		AuthenticationEntryPoint notSignedIn = (request, response, ex) -> {
 			standardHeader.commence(request, response, ex);
@@ -77,9 +87,11 @@ class SecurityConfiguration {
 		// Signing out here also signs out at the provider. Otherwise the next click would sign in again.
 		OidcClientInitiatedLogoutSuccessHandler signOut = new OidcClientInitiatedLogoutSuccessHandler(registrations);
 		signOut.setPostLogoutRedirectUri("{baseUrl}/");
+		// Not every provider offers that. Any page that needs a login would then sign in again at once.
+		signOut.setDefaultTargetUrl(SIGNED_OUT);
 		return http
 			.authorizeHttpRequests(requests -> requests
-				.requestMatchers("/error", "/css/**", "/js/**", "/images/**", "/favicon.ico")
+				.requestMatchers(SIGNED_OUT, "/error", "/css/**", "/js/**", "/images/**", "/favicon.ico")
 				.permitAll()
 				.anyRequest()
 				.authenticated())

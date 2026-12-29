@@ -66,7 +66,7 @@ To build the application that receives it, follow [Using the SDK](docs/sdk-guide
 | Command | Does | Needs Docker |
 | --- | --- | --- |
 | `.\mvnw.cmd package` | Builds everything and runs the fast tests | No |
-| `.\mvnw.cmd verify` | Also runs the tests with a real PostgreSQL, Kafka and Keycloak | Yes |
+| `.\mvnw.cmd verify` | Also runs the tests with a real PostgreSQL and Kafka | Yes |
 | `.\mvnw.cmd package -DskipTests` | Only builds | No |
 
 ## Modules

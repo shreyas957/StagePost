@@ -30,6 +30,8 @@ public class FakeStagePost implements AutoCloseable {
 
 	public final List<Request> requests = Collections.synchronizedList(new ArrayList<>());
 
+	public final List<String> tokenRequests = Collections.synchronizedList(new ArrayList<>());
+
 	private final Queue<Answer> answers = new ArrayDeque<>();
 
 	private final HttpServer server;
@@ -38,8 +40,10 @@ public class FakeStagePost implements AutoCloseable {
 		this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
 		this.server.setExecutor(Executors.newCachedThreadPool());
 		this.server.createContext("/api/v1/instances", this::instances);
-		this.server.createContext("/token", exchange -> respond(exchange, 200,
-				"{\"access_token\":\"service-token\",\"token_type\":\"Bearer\",\"expires_in\":300}"));
+		this.server.createContext("/token", exchange -> {
+			this.tokenRequests.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+			respond(exchange, 200, "{\"access_token\":\"service-token\",\"token_type\":\"Bearer\",\"expires_in\":300}");
+		});
 		this.server.start();
 	}
 

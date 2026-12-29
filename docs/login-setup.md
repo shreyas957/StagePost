@@ -4,12 +4,12 @@ How to run the development login, connect your own provider, and what to change 
 
 ## Development
 
-`docker compose up` also starts Keycloak with a ready-made realm. The server's default settings fit it, so there is nothing to configure.
+`docker compose up` also starts Keycloak with a ready-made realm. The settings for it are in `config/application.properties` in the project's root. Spring Boot reads that file when the server starts in that folder, so there is nothing to configure. The file is not part of the server's jar.
 
 | | |
 | --- | --- |
 | Admin console | http://localhost:8180/admin, user `admin`, password `secret` |
-| Realm | `stagepost`, from `stagepost-server/src/test/resources/keycloak/stagepost-realm.json` |
+| Realm | `stagepost`, from `keycloak/stagepost-realm.json` |
 
 All passwords and secrets in that file are public. **Never import it anywhere else.**
 
@@ -67,15 +67,18 @@ In Keycloak, 2 and 3 are mappers:
 
 ### 2. In StagePost
 
+The server does not start without the issuer, the pages' client and the place of the roles. In the project's root, `config/application.properties` has the development values; environment variables win over them.
+
 | Setting | Environment variable | Value |
 | --- | --- | --- |
 | `spring.security.oauth2.resourceserver.jwt.issuer-uri` | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI` | The provider's issuer, exactly as in the token's `iss` |
-| `spring.security.oauth2.resourceserver.jwt.audiences` | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES` | The audience from step 2. Never leave it empty: then tokens made for other applications work too |
+| `spring.security.oauth2.resourceserver.jwt.audiences` | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES` | The audience from step 2. Default `stagepost`. The server does not start if it is empty, because tokens made for other applications would then work too |
 | `spring.security.oauth2.client.provider.stagepost.issuer-uri` | `SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_STAGEPOST_ISSUERURI` | The same issuer |
 | `spring.security.oauth2.client.registration.stagepost.client-id` | `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_STAGEPOST_CLIENTID` | The pages' client |
 | `spring.security.oauth2.client.registration.stagepost.client-secret` | `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_STAGEPOST_CLIENTSECRET` | Its secret |
 | `stagepost.security.roles-claim` | `STAGEPOST_SECURITY_ROLESCLAIM` | Path of the role list in the token, such as `realm_access.roles`, `resource_access.<client>.roles`, `roles` or `groups` |
 | `stagepost.security.admin-role` | `STAGEPOST_SECURITY_ADMINROLE` | Your admin role. Default `STAGEPOST_ADMIN` |
+| `stagepost.security.id-token-algorithm` | `STAGEPOST_SECURITY_IDTOKENALGORITHM` | How the provider signs ID tokens. Default `RS256`; for example `ES256` |
 | `stagepost.security.person-id-claim` | `STAGEPOST_SECURITY_PERSONIDCLAIM` | Default `sub` |
 | `stagepost.security.client-id-claim` | `STAGEPOST_SECURITY_CLIENTIDCLAIM` | The claim with the OAuth client's ID in an access token. Default `azp`; some providers use `client_id` or `cid` |
 
@@ -102,7 +105,7 @@ Do not skip step 3. OAuth2 has no standard way to see that a token belongs to a 
 
 V1 is for test data only. For login, these must change first:
 
-- Your own provider, and every value in the table above. The defaults contain a public secret.
+- Your own provider, and every value in the table above. Do not copy the `config` folder: it has a public secret.
 - No client like `stagepost-dev`: a program should never handle a person's password.
 - HTTPS everywhere, and `server.servlet.session.cookie.secure=true`.
 - Behind a reverse proxy, `server.forward-headers-strategy=framework`, or the redirect address after the login is wrong. The proxy must remove `Forwarded` and `X-Forwarded-*` headers sent from outside.
@@ -110,3 +113,5 @@ V1 is for test data only. For login, these must change first:
 - With more than one server, a load balancer that keeps a browser on one server, because sessions are in memory.
 
 Good to know: a person who loses a role keeps it on the pages until their session ends (30 minutes without a click, by default) or they sign out, and on the API until their token expires.
+
+If your provider cannot end its own login, signing out of StagePost shows a page that says so, and the next sign-in there may not ask for a password.

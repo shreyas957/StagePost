@@ -16,4 +16,8 @@ public interface ServiceLogin {
 
 	void addTo(HttpHeaders headers);
 
+	/** StagePost did not accept the login. Forget what was kept of it, so that the next call signs in anew. */
+	default void refused() {
+	}
+
 }

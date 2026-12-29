@@ -113,15 +113,15 @@ This is where real login comes in: OpenID Connect for people, OAuth2 client cred
 - [x] **6.1 Keycloak in Compose.** A development realm as an importable file: test people, roles, two calling services.
   Finished when: `docker compose up` gives a working realm without clicking.
 - [x] **6.2 Tokens on the API.** Bearer tokens on `/api/**`: signature, issuer, expiry, audience, and roles from the place named in the settings.
-  Finished when: a wrong signature, an expired token, a wrong audience and a wrong issuer all give 401, and roles are read correctly from a Keycloak token and from a token with a plain top-level `roles` list, by changing only settings.
+  Finished when: a wrong signature, an expired token, a wrong audience and a wrong issuer all give 401, and roles are read correctly from a plain top-level list, from a nested claim and from a claim named like a web address, by changing only settings.
 - [x] **6.3 SDK login.** Client credentials, and the starter's ID (`sub`) from the current login.
   Finished when: the test lending application starts a workflow with real tokens.
 - [x] **6.4 Browser login for pages,** with session and CSRF protection.
   Finished when: a person signs in and reaches a protected test page.
 - [x] **6.5 Test the rules again with real tokens.**
-  Finished when: the starter is refused in `document-check` when signed in through Keycloak.
+  Finished when: the starter is refused in `document-check` with real signed tokens.
 
-**Milestone done when:** people signed in through Keycloak finish a loan, and nobody can act where `notBy` stops them.
+**Milestone done when:** people signed in through a login provider finish a loan, and nobody can act where `notBy` stops them.
 
 ## 7. Publishing
 

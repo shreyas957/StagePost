@@ -246,12 +246,12 @@ From milestone 6, a person's ID is the token's `sub` claim (or the one in `stage
 
 ### Login from milestone 6
 
-- **Standards only.** People sign in with OpenID Connect, calling services use OAuth2 client credentials, and the server checks signed tokens (JWT). Keycloak is used for development. Other providers that follow these standards, such as Okta or Microsoft Entra ID, should need different settings but no different code.
+- **Standards only.** People sign in with OpenID Connect, calling services use OAuth2 client credentials, and the server checks signed tokens (JWT). Providers need different settings but no different code. The tests use a small provider of their own with three different kinds of tokens. Keycloak is only used for local development.
 - **Roles are used as they are.** They already exist in the provider. StagePost never creates, renames or stores a person's roles. It compares the names in the token with `role` in the workflow file exactly, including capital letters.
 - **The place of the roles is a setting,** because every provider puts them somewhere else in the token. Keycloak uses `realm_access.roles` by default, others often a top-level `roles` or `groups`.
 - **On pages, roles come from the ID token or the provider's user info,** because those are meant for the application a person signs in to. The access token is only for the API.
 - **A calling service is recognised by its OAuth client ID.** If the client that asked for the token is registered in StagePost, the caller is that service. Otherwise it is a person.
-- **The provider may be down when the server starts.** Its addresses and keys are read when they are first needed.
+- **The provider may be down when the server starts.** Its addresses and keys are read when they are first needed. The server does not start without the settings that name the provider.
 - What to configure, in the provider and in StagePost, is in [login-setup.md](login-setup.md).
 
 ### Who may see what
@@ -388,10 +388,11 @@ Limits are defaults and can be changed in `application.properties`.
 | `stagepost.delivery.ack-check-interval` | `1m` | Server. How often it looks for missing acknowledgements |
 | `stagepost.outbox.publish-interval` | `1s` | Server |
 | `stagepost.outbox.topic-partitions` | `3` | Server. For new topics |
-| `stagepost.security.roles-claim` | None, must be set. `application.properties` has Keycloak's | Server, from milestone 6. Path of the role list in the token, such as `realm_access.roles` |
+| `stagepost.security.roles-claim` | None, must be set | Server, from milestone 6. Path of the role list in the token, such as `roles` or `access.roles` |
 | `stagepost.security.admin-role` | `STAGEPOST_ADMIN` | Server. The provider's role for StagePost's admins |
 | `stagepost.security.person-id-claim` | `sub` | Server. For providers whose `sub` differs per application. The SDK needs the same value |
 | `stagepost.security.client-id-claim` | `azp` | Server. Where an access token names the OAuth client |
+| `stagepost.security.id-token-algorithm` | `RS256` | Server. How the provider signs ID tokens |
 | `stagepost.save-retries` | `3` | SDK, so in the team's application |
 
 ## Choices made in these docs

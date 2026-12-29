@@ -5,10 +5,14 @@ import java.util.Map;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenDecoderFactory;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
+import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
+import org.springframework.security.oauth2.jwt.JwtTypeValidator;
 
 /**
  * How people sign in to the pages, through the OpenID Connect provider named in the settings.
@@ -20,6 +24,22 @@ import org.springframework.security.oauth2.core.oidc.OidcIdToken;
  */
 @Configuration(proxyBeanMethods = false)
 class LoginConfiguration {
+
+	// Spring Security expects "JWT" as the type of an access token. Providers that follow RFC 9068 write
+	// "at+jwt" instead.
+	@Bean
+	JwtTypeValidator accessTokenType() {
+		JwtTypeValidator type = new JwtTypeValidator("JWT", "at+jwt", "application/at+jwt");
+		type.setAllowEmpty(true);
+		return type;
+	}
+
+	@Bean
+	JwtDecoderFactory<ClientRegistration> idTokenDecoders(SecuritySettings settings) {
+		OidcIdTokenDecoderFactory decoders = new OidcIdTokenDecoderFactory();
+		decoders.setJwsAlgorithmResolver(provider -> settings.idTokenAlgorithm());
+		return decoders;
+	}
 
 	@Bean
 	OidcUserService oidcUserService(ClaimsReader claims) {

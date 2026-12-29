@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.stagepost.sdk.FakeStagePost;
 import com.stagepost.sdk.config.StagePostAutoConfiguration;
+import com.stagepost.sdk.start.StartFailedException;
 import com.stagepost.sdk.start.WorkflowStart;
 import com.stagepost.sdk.start.Workflows;
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +30,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /**
@@ -98,6 +100,42 @@ class LoginTests {
 	}
 
 	@Test
+	void sendsWhatElseTheProviderNeedsForAToken() {
+		signIn(browserLogin());
+		withRegistration().withPropertyValues("stagepost.token-parameters.audience=https://stagepost.example.com")
+			.run(context -> {
+				start(context.getBean(Workflows.class));
+				assertThat(this.server.tokenRequests.getFirst()).contains("grant_type=client_credentials",
+						"audience=https%3A%2F%2Fstagepost.example.com");
+			});
+	}
+
+	@Test
+	void keepsTheTokenUntilStagePostRefusesIt() {
+		signIn(browserLogin());
+		withRegistration().run(context -> {
+			Workflows workflows = context.getBean(Workflows.class);
+			start(workflows);
+			start(workflows);
+			assertThat(this.server.tokenRequests).hasSize(1);
+			this.server.answer(401, "{}");
+			start(workflows);
+			assertThat(this.server.tokenRequests).hasSize(2);
+			assertThat(this.server.requests.get(3).key()).isEqualTo(this.server.requests.get(2).key());
+		});
+	}
+
+	@Test
+	void aLoginThatStaysRefusedIsReported() {
+		signIn(browserLogin());
+		this.server.answer(401, "{}").answer(401, "{}");
+		withRegistration().run(context -> assertThatExceptionOfType(StartFailedException.class)
+			.isThrownBy(() -> start(context.getBean(Workflows.class)))
+			.withMessageContaining("401"));
+		assertThat(this.server.requests).hasSize(2);
+	}
+
+	@Test
 	void aLoginWithoutOpenIdConnectIsNotGuessed() {
 		signIn(UsernamePasswordAuthenticationToken.authenticated("anna", null, List.of()));
 		withRegistration().run(context -> assertThatIllegalStateException()
@@ -135,7 +173,7 @@ class LoginTests {
 	private static Authentication browserLogin() {
 		OidcIdToken token = new OidcIdToken("token", Instant.now(), Instant.now().plusSeconds(60),
 				Map.of("sub", "sub-anna", "oid", "oid-anna"));
-		return new OAuth2AuthenticationToken(new DefaultOidcUser(List.of(), token), List.of(), "keycloak");
+		return new OAuth2AuthenticationToken(new DefaultOidcUser(List.of(), token), List.of(), "team-login");
 	}
 
 }

@@ -8,7 +8,7 @@ Working docs in `docs/`, more exact than the doc; open only the one you need: `p
 
 ## Stack
 
-Java 21, Spring Boot 4.2, Maven multi-module, PostgreSQL + Flyway, `JdbcClient` (no JPA), Spring Kafka, JEXL 3.7+, Spring Security + Keycloak (OIDC), Thymeleaf, JUnit + Testcontainers.
+Java 21, Spring Boot 4.2, Maven multi-module, PostgreSQL + Flyway, `JdbcClient` (no JPA), Spring Kafka, JEXL 3.7+, Spring Security (any OpenID Connect provider; Keycloak only for local development), Thymeleaf, JUnit + Testcontainers.
 
 ## Modules
 

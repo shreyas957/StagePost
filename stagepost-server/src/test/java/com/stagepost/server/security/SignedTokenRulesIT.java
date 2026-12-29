@@ -7,9 +7,6 @@ import com.stagepost.api.ErrorCode;
 import com.stagepost.server.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -25,36 +22,34 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestClient;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The rules of a workflow on the whole server, with tokens from a real Keycloak and no test login.
+ * The rules of a workflow on the whole server, with signed tokens and no test login. The provider gives
+ * a person another {@code sub} in every application, which is where comparing the starter can go wrong.
  *
  * <p>Created: 2026-12-29
  *
  * @author Shreyas
  * @since 0.0.1
  */
-@Testcontainers
 @SpringBootTest(properties = "stagepost.outbox.publish-interval=1h")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-class KeycloakRulesIT {
+class SignedTokenRulesIT {
 
-	private static final int KEYCLOAK_PORT = KeycloakContainers.freePort();
-
-	private static final String REALM = "http://localhost:" + KEYCLOAK_PORT + "/realms/stagepost";
-
-	/** The fixed ID of officer1 in the realm file. */
-	private static final String OFFICER_1 = "00000000-0000-4000-8000-000000000001";
-
-	@Container
-	static final GenericContainer<?> keycloak = KeycloakContainers.create(KEYCLOAK_PORT, 8080);
+	private static final TestLoginProvider provider = new TestLoginProvider(TokenLayout.NAMESPACED_CLAIM)
+		.person("admin", "STAGEPOST_ADMIN")
+		.person("lending-owner", "LENDING_OWNER")
+		.person("officer1", "LOAN_OFFICER")
+		.person("officer2", "LOAN_OFFICER")
+		.person("analyst", "CREDIT_ANALYST", "LOAN_COMMITTEE")
+		.person("manager", "LOAN_MANAGER")
+		.person("committee1", "LOAN_COMMITTEE")
+		.person("committee2", "LOAN_COMMITTEE")
+		.person("checker1", "PAYMENTS_CHECKER");
 
 	@Autowired
 	private MockMvcTester mvc;
@@ -68,9 +63,8 @@ class KeycloakRulesIT {
 	private String lendingService;
 
 	@DynamicPropertySource
-	static void addresses(DynamicPropertyRegistry registry) {
-		registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> REALM);
-		registry.add("spring.security.oauth2.client.provider.stagepost.issuer-uri", () -> REALM);
+	static void useTestProvider(DynamicPropertyRegistry registry) {
+		provider.serverSettings().forEach((name, value) -> registry.add(name, () -> value));
 	}
 
 	@BeforeEach
@@ -136,7 +130,7 @@ class KeycloakRulesIT {
 
 	private MvcTestResult start(String token) {
 		Map<String, Object> request = Map.of("workflow", "loan-application", "recordKey", "LOAN-" + UUID.randomUUID(),
-				"starterId", OFFICER_1, "data", Map.of("amount", 620000, "country", "SG"));
+				"starterId", "officer1", "data", Map.of("amount", 620000, "country", "SG"));
 		return mvc.post().uri("/api/v1/instances")
 			.header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
 			.header("Idempotency-Key", UUID.randomUUID().toString())
@@ -167,28 +161,12 @@ class KeycloakRulesIT {
 		assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(code.name());
 	}
 
-	private static String person(String username) {
-		return token(Map.of("grant_type", "password", "client_id", "stagepost-dev", "username", username, "password",
-				"secret"));
+	private static String person(String id) {
+		return provider.personToken(id);
 	}
 
 	private static String service(String clientId) {
-		return token(Map.of("grant_type", "client_credentials", "client_id", clientId, "client_secret",
-				clientId + "-dev-secret"));
-	}
-
-	private static String token(Map<String, String> fields) {
-		MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-		fields.forEach(form::add);
-		return RestClient.create()
-			.post()
-			.uri(REALM + "/protocol/openid-connect/token")
-			.contentType(MediaType.APPLICATION_FORM_URLENCODED)
-			.body(form)
-			.retrieve()
-			.body(JsonNode.class)
-			.path("access_token")
-			.asString();
+		return provider.serviceToken(clientId);
 	}
 
 }

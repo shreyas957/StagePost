@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('You are signed out', ~{::section})}">
+<body>
+<section>
+	<p>Your login provider may still remember you. To sign in as someone else, sign out there too.</p>
+	<p><a class="button" th:href="@{/}">Sign in again</a></p>
+</section>
+</body>
+</html>

@@ -75,6 +75,11 @@ public class Workflows {
 		for (int attempt = 1;; attempt++) {
 			try {
 				Answer answer = send(key, body);
+				if (answer.status() == 401 && attempt == 1) {
+					// The login may have been kept too long. A new one can be tried at once.
+					this.serviceLogin.refused();
+					continue;
+				}
 				if (!TRY_AGAIN.contains(answer.status()) || attempt == TRIES) {
 					return read(answer);
 				}

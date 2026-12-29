@@ -72,11 +72,11 @@ spring.security.oauth2.client.registration.stagepost.authorization-grant-type=cl
 spring.security.oauth2.client.provider.stagepost.token-uri=http://localhost:8180/realms/stagepost/protocol/openid-connect/token
 
 # people signing in to this application
-spring.security.oauth2.client.registration.lending-web.provider=keycloak
+spring.security.oauth2.client.registration.lending-web.provider=company-login
 spring.security.oauth2.client.registration.lending-web.client-id=lending-web
 spring.security.oauth2.client.registration.lending-web.client-secret=lending-web-dev-secret
 spring.security.oauth2.client.registration.lending-web.scope=openid
-spring.security.oauth2.client.provider.keycloak.issuer-uri=http://localhost:8180/realms/stagepost
+spring.security.oauth2.client.provider.company-login.issuer-uri=http://localhost:8180/realms/stagepost
 ```
 
 The registration for StagePost must be named `stagepost`. The `lending` database does not exist yet; create it once, with StagePost's containers running:
@@ -92,6 +92,7 @@ All settings of the SDK:
 | `stagepost.url` | Must be set | Address of the StagePost server |
 | `stagepost.client-key` | Must be set | The key this application is registered under. It is part of the Kafka topic names |
 | `stagepost.person-id-claim` | `sub` | The login claim with a person's ID. Must be the same as `stagepost.security.person-id-claim` in the server |
+| `stagepost.token-parameters.<name>` | None | One more field for the token request, for login providers that need it, such as `stagepost.token-parameters.audience=stagepost` |
 | `stagepost.save-retries` | `3` | How often a failed method is tried again, 0 to 10. The waits are 1, 5 and then 15 seconds |
 | `stagepost.connect-timeout` | `2s` | Limit for connecting to StagePost |
 | `stagepost.read-timeout` | `10s` | Limit for StagePost's answer, for each of 3 tries |

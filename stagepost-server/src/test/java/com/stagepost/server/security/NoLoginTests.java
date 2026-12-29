@@ -1,6 +1,7 @@
 package com.stagepost.server.security;
 
 import com.stagepost.api.ErrorCode;
+import com.stagepost.server.page.SignedOutController;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,15 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Checks that the server without the test login refuses even requests that send its headers. Needs no
- * database, Kafka or Docker.
+ * What the server does without a login: it refuses even requests that send the headers of the test login,
+ * and shows only the page after signing out. Needs no database, Kafka or Docker.
  *
  * <p>Created: 2026-12-29
  *
  * @author Shreyas
  * @since 0.0.1
  */
-@WebMvcTest(NoLoginTests.SampleController.class)
+@WebMvcTest({ NoLoginTests.SampleController.class, SignedOutController.class })
 @Import({ SecurityConfiguration.class, NoLoginTests.SampleController.class })
 class NoLoginTests {
 
@@ -35,6 +36,14 @@ class NoLoginTests {
 		MvcTestResult result = mvc.get().uri("/api/sample").header("X-Dev-User", "user-01").exchange();
 		assertThat(result).hasStatus(401).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
 		assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ErrorCode.NOT_SIGNED_IN.name());
+	}
+
+	@Test
+	void thePageAfterSigningOutOpens() {
+		assertThat(mvc.get().uri("/signed-out")).hasStatusOk()
+			.bodyText()
+			.contains("You are signed out", "Sign in again")
+			.doesNotContain("My inbox");
 	}
 
 	@RestController
