@@ -1,7 +1,7 @@
 package com.stagepost.core;
 
 /**
- * Who starts an instance or acts on it. Always {@link #PERSON} in v1.
+ * Who starts an instance or acts on it. Always {@link #PERSON} in version 1.
  *
  * <p>Created: 2026-12-29
  *
@@ -12,7 +12,7 @@ public enum ActorType {
 
 	PERSON,
 
-	/** For v2. */
+	/** Reserved for software agents. Nothing writes it yet. */
 	AGENT
 
 }

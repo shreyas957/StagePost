@@ -19,7 +19,7 @@ import java.util.Map;
 public record HistoryRevision(int revision, String state, String changedBy, Instant changedAt,
 		Map<String, Object> data) {
 
-	/** Leaves out the data, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "HistoryRevision[revision=" + revision + ", state=" + state + "]";

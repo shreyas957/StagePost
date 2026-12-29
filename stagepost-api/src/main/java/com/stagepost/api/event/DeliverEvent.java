@@ -28,7 +28,7 @@ public record DeliverEvent(UUID eventId, EventType type, UUID instanceId, int at
 		this(eventId, EventType.DELIVER, instanceId, attempt, workflow, endState, recordKey, baseVersion, data);
 	}
 
-	/** Leaves out the data, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "DeliverEvent[instanceId=" + instanceId + ", attempt=" + attempt + "]";

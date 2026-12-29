@@ -16,7 +16,7 @@ import java.util.UUID;
 public record InstanceRevision(UUID instanceId, int revision, Map<String, Object> data, String state, String changedBy,
 		Instant changedAt) {
 
-	/** Leaves out the record, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "InstanceRevision[instanceId=" + instanceId + ", revision=" + revision + "]";

@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A person's wish to take an action.
+ * The action a person wants to take.
  *
  * @param visit the visit the person was looking at
  * @param changes new values by field name, empty if there are none; null clears a field

@@ -14,7 +14,7 @@ record ShownVisit(int visit, String state, String entered, List<Step> steps) {
 
 	record Step(String person, String action, String comment, String time, List<ShownField> changes) {
 
-		/** Leaves out the comment, which can contain customer data. */
+		/** Without the comment, because this may be logged. */
 		@Override
 		public String toString() {
 			return "Step[" + action + "]";

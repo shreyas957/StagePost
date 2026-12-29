@@ -20,7 +20,7 @@ import java.util.UUID;
 public record DeliveredRecord<T>(UUID instanceId, String workflow, String endState, String recordKey,
 		String baseVersion, T data) {
 
-	/** Leaves out the data, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "DeliveredRecord[instanceId=" + instanceId + ", endState=" + endState + "]";

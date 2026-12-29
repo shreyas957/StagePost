@@ -3,7 +3,7 @@ package com.stagepost.core.instance;
 import java.util.Set;
 
 /**
- * Where an instance stands for the service itself. The same for every workflow, unlike its state.
+ * Status of an instance. The same for every workflow, unlike its state.
  *
  * <p>Created: 2026-12-29
  *

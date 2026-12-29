@@ -57,7 +57,6 @@ public class Retries {
 		}
 	}
 
-	/** One try. */
 	@FunctionalInterface
 	public interface Try<T> {
 

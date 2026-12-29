@@ -50,7 +50,7 @@ import org.springframework.util.StringUtils;
 @Service
 public class StartService {
 
-	/** An open instance can end between two looks at it; more than a few times in a row is not normal. */
+	/** The open instance found by one query can have ended before the next. Then the start is tried again. */
 	private static final int MAX_TRIES = 3;
 
 	private final ClientServiceRepository clients;

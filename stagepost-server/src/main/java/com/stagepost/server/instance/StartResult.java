@@ -3,7 +3,7 @@ package com.stagepost.server.instance;
 import com.stagepost.api.instance.InstanceAnswer;
 
 /**
- * What a start gave.
+ * The result of a start.
  *
  * <p>Created: 2026-12-29
  *

@@ -1,7 +1,7 @@
 package com.stagepost.core.workflow;
 
 /**
- * Where a version of a workflow stands.
+ * Status of a workflow version.
  *
  * <p>Created: 2026-12-29
  *

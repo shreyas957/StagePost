@@ -25,7 +25,6 @@ public class Navigation {
 		this.caller = caller;
 	}
 
-	/** Whether to show the pages for admins and workflow owners. */
 	public boolean showsManagement() {
 		return definitions.mayManage(caller.get());
 	}

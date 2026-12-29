@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,6 +15,7 @@ import com.stagepost.core.instance.StateAction;
 import com.stagepost.core.instance.StateVisit;
 import com.stagepost.core.instance.WorkflowInstance;
 import com.stagepost.engine.definition.FieldDefinition;
+import com.stagepost.engine.move.Fields;
 import com.stagepost.engine.move.OfferedAction;
 import com.stagepost.server.instance.InstanceForCaller;
 import com.stagepost.server.instance.InstanceWithRevisions;
@@ -70,7 +70,7 @@ record RecordView(UUID id, String workflow, String recordType, String recordKey,
 				.toList();
 			fields.add(new ShownField(name, field != null && field.masked(),
 					(before != null) ? text(before.get(name)) : null, text,
-					before != null && !same(before.get(name), now.get(name)), input, entered, neededFor));
+					before != null && !Fields.same(before.get(name), now.get(name)), input, entered, neededFor));
 		}
 		return fields;
 	}
@@ -102,19 +102,11 @@ record RecordView(UUID id, String workflow, String recordType, String recordKey,
 		Map<String, Object> after = revisions.get(to - 1).data();
 		Set<String> names = new LinkedHashSet<>(before.keySet());
 		names.addAll(after.keySet());
-		return names.stream().filter(name -> !same(before.get(name), after.get(name))).map(name -> {
+		return names.stream().filter(name -> !Fields.same(before.get(name), after.get(name))).map(name -> {
 			FieldDefinition field = opened.definition().fields().get(name);
 			return new ShownField(name, field != null && field.masked(), text(before.get(name)), text(after.get(name)),
 					true, null, null, List.of());
 		}).toList();
-	}
-
-	/** The amount 10 is the same as 10.0. */
-	private static boolean same(Object one, Object other) {
-		if (one instanceof Number && other instanceof Number) {
-			return new BigDecimal(one.toString()).compareTo(new BigDecimal(other.toString())) == 0;
-		}
-		return Objects.equals(one, other);
 	}
 
 	private static String text(Object value) {
@@ -135,7 +127,7 @@ record RecordView(UUID id, String workflow, String recordType, String recordKey,
 				? pageUrl : null;
 	}
 
-	/** Leaves out the record, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "RecordView[" + id + "]";

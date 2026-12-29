@@ -20,7 +20,7 @@ import com.stagepost.core.ActorType;
 public record StateAction(Long id, UUID instanceId, int visit, String actorId, ActorType actorType, String onBehalfOf,
 		String action, String comment, int revision, Instant actedAt) {
 
-	/** Leaves out the comment, which can contain customer data. */
+	/** Without the comment, because this may be logged. */
 	@Override
 	public String toString() {
 		return "StateAction[instanceId=" + instanceId + ", visit=" + visit + ", action=" + action + "]";

@@ -29,7 +29,7 @@ public record WorkflowInstance(UUID id, long clientServiceId, long workflowVersi
 		String idempotencyKey, byte[] requestHash, String pageUrl, Instant deliverySentAt, String errorCode,
 		Instant createdAt, Instant updatedAt) {
 
-	/** Leaves out the record, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "WorkflowInstance[id=" + id + ", status=" + status + "]";

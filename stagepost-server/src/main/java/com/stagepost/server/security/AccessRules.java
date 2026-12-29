@@ -48,7 +48,6 @@ public class AccessRules {
 			.anyMatch(role -> role != null && !role.equals(WorkflowDefinition.STARTER) && caller.roles().contains(role));
 	}
 
-	/** Whether the person may retry or give up a failed delivery. */
 	public boolean mayHandleFailure(Caller caller, WorkflowInstance instance, WorkflowDefinition definition) {
 		return !isStarter(caller, instance) && holdsRole(caller, definition);
 	}
@@ -61,7 +60,6 @@ public class AccessRules {
 		return adminRole.equals(role);
 	}
 
-	/** Whether the person may upload workflow files for this client. */
 	public boolean isOwner(Caller caller, ClientService client) {
 		return caller.roles().contains(client.ownerRole());
 	}

@@ -59,7 +59,6 @@ public class DefinitionService {
 		this.access = access;
 	}
 
-	/** Checks a file and saves it as a draft under the next version number. */
 	@Transactional
 	public WorkflowVersion upload(Caller caller, String clientKey, String workflowKey, String yaml) {
 		ClientService client = clients.findByClientKey(clientKey)
@@ -113,7 +112,6 @@ public class DefinitionService {
 		return clients.findAll().stream().filter(client -> admin || access.isOwner(caller, client)).toList();
 	}
 
-	/** Whether this person is an admin or owns the workflows of some client. */
 	@Transactional(readOnly = true)
 	public boolean mayManage(Caller caller) {
 		return access.isAdmin(caller) || !clients(caller).isEmpty();

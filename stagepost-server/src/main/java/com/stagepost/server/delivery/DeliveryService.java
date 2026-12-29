@@ -8,7 +8,6 @@ import java.util.regex.Pattern;
 
 import com.stagepost.api.ErrorCode;
 import com.stagepost.api.event.Acknowledgement;
-import com.stagepost.api.event.DeliveryOutcome;
 import com.stagepost.api.instance.InstanceAnswer;
 import com.stagepost.core.audit.AuditEvent;
 import com.stagepost.core.instance.InstanceRepository;
@@ -113,7 +112,6 @@ public class DeliveryService {
 		return late.size() == BATCH;
 	}
 
-	/** Sends the same record again. */
 	@Transactional
 	public InstanceAnswer retry(Caller caller, UUID id) {
 		OpenedInstance opened = lockFailed(caller, id);

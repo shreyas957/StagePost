@@ -32,7 +32,7 @@ public record InstanceDetails(UUID instanceId, String workflow, String recordKey
 		Map<String, Object> data, Map<String, Object> previousData, List<AvailableAction> availableActions,
 		List<String> editableFields) {
 
-	/** Leaves out the data, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "InstanceDetails[instanceId=" + instanceId + ", status=" + status + ", state=" + state + "]";

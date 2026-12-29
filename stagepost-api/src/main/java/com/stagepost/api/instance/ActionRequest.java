@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public record ActionRequest(Integer visit, String action, String comment, Map<String, Object> changes) {
 
-	/** Leaves out the comment and the changes, so that they cannot end up in a log. */
+	/** Without the comment and the changes, because this may be logged. */
 	@Override
 	public String toString() {
 		return "ActionRequest[visit=" + visit + ", action=" + action + "]";

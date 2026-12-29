@@ -18,7 +18,7 @@ import java.util.UUID;
 public record OutboxEvent(Long id, UUID eventId, UUID instanceId, String topic, Integer deliveryAttempt, String payload,
 		Instant createdAt, Instant sentAt) {
 
-	/** Leaves out the payload, so that record data cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "OutboxEvent[id=" + id + ", instanceId=" + instanceId + ", topic=" + topic + "]";

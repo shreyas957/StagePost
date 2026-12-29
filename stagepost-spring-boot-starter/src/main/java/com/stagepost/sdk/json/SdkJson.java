@@ -65,7 +65,6 @@ public class SdkJson {
 		}
 	}
 
-	/** The application's object as a record. */
 	public Map<String, Object> toMap(Object data) {
 		try {
 			return this.records.convertValue(data, RECORD);
@@ -75,7 +74,6 @@ public class SdkJson {
 		}
 	}
 
-	/** A record as the application's type. */
 	public Object fromMap(Map<String, Object> data, Type type) {
 		return this.records.convertValue(data, this.records.constructType(type));
 	}

@@ -1,7 +1,7 @@
 package com.stagepost.engine.definition;
 
 /**
- * The types of state in v1. Each has its own {@code StateHandler}.
+ * The types of state. Each has its own {@code StateHandler}.
  *
  * <p>Created: 2026-12-29
  *
@@ -16,7 +16,6 @@ public enum StateType {
 	/** Moves on at once; the first true condition decides where. */
 	CHOICE,
 
-	/** The workflow is over. */
 	END
 
 }

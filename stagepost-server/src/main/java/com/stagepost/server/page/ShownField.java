@@ -17,7 +17,7 @@ import java.util.List;
 record ShownField(String name, boolean masked, String before, String now, boolean changed, String input,
 		String entered, List<String> neededFor) {
 
-	/** Leaves out the values, so that they cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "ShownField[" + name + "]";

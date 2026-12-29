@@ -43,8 +43,6 @@ class WorkflowEngineTests {
 
 	private static final Map<String, Object> BUDGET = Map.of("budget", "B-1");
 
-	// Maker-checker
-
 	@Test
 	void checkerApproves() {
 		Running record = start("beneficiary-change", Map.of("iban", "DE00"));
@@ -73,8 +71,6 @@ class WorkflowEngineTests {
 	void makerCannotCheck() {
 		start("beneficiary-change", Map.of()).refused(RefusalReason.NOT_ALLOWED_HERE, "starter:PAYMENTS_CHECKER", "approve");
 	}
-
-	// Start
 
 	@Test
 	void startNeedsRequiredFields() {
@@ -124,8 +120,6 @@ class WorkflowEngineTests {
 		assertEquals(RefusalReason.CONDITION_FAILED, assertThrows(MoveRefusedException.class,
 				() -> engine.start(definition, Map.of("amount", 5), null, starter)).reason());
 	}
-
-	// Choices, loops and several people
 
 	@Test
 	void choiceDecidesByAmount() {
@@ -206,8 +200,6 @@ class WorkflowEngineTests {
 		assertEquals("ordered", record.state);
 	}
 
-	// The loan example
-
 	@Test
 	void loanGoesThroughAskAndResubmitToTheCommittee() {
 		Running loan = start("loan-application", Map.of("amount", 400000, "country", "SG", "product", "HOME"));
@@ -236,8 +228,6 @@ class WorkflowEngineTests {
 		assertEquals(state, loan.state);
 	}
 
-	// What a person is offered
-
 	@Test
 	void offersActionsOnlyToPeopleWhoMayAct() {
 		Running record = atBoard();
@@ -249,8 +239,6 @@ class WorkflowEngineTests {
 		record.act("bob:BOARD", "approve");
 		assertEquals(List.of(), record.offered("ben:BOARD"));
 	}
-
-	// Refusals of a task
 
 	@Test
 	void refusesOldVisitBeforeUnknownAction() {

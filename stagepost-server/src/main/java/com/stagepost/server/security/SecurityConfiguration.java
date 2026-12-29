@@ -91,7 +91,7 @@ class SecurityConfiguration {
 		signOut.setDefaultTargetUrl(SIGNED_OUT);
 		return http
 			.authorizeHttpRequests(requests -> requests
-				.requestMatchers(SIGNED_OUT, "/error", "/css/**", "/js/**", "/images/**", "/favicon.ico")
+				.requestMatchers(SIGNED_OUT, "/error", "/css/**", "/favicon.ico")
 				.permitAll()
 				.anyRequest()
 				.authenticated())

@@ -65,7 +65,7 @@ Below `com.stagepost.server`:
 
 ## Prepared for later
 
-`starter_type`, `actor_type` and `on_behalf_of` are in the tables, but version 1 only ever writes `PERSON` and nothing. They are meant for software agents that act for a person, in a later version. The current state is a row of its own instead of a column, so that parallel branches can be added.
+`starter_type`, `actor_type` and `on_behalf_of` are in the tables, but version 1 always writes `PERSON` for a person and leaves `on_behalf_of` empty. They are meant for software agents that act for a person, in a later version. The current state is a row of its own instead of a column, so that parallel branches can be added.
 
 ---
 

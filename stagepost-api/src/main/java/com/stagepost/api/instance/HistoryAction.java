@@ -17,7 +17,7 @@ import java.time.Instant;
  */
 public record HistoryAction(String actorId, String action, String comment, int revision, Instant actedAt) {
 
-	/** Leaves out the comment, so that it cannot end up in a log. */
+	/** Without the comment, because this may be logged. */
 	@Override
 	public String toString() {
 		return "HistoryAction[action=" + action + ", revision=" + revision + "]";

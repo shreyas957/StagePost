@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class InstanceQueryService {
 
-	/** Longest list. There are no pages in v1. */
+	/** There is no paging, so longer lists are cut here. */
 	public static final int LIMIT = 200;
 
 	private final InstanceOpener opener;
@@ -62,7 +62,6 @@ public class InstanceQueryService {
 		this.definitions = definitions;
 	}
 
-	/** One instance, with what this caller can do now. */
 	public InstanceForCaller get(Caller caller, UUID id) {
 		OpenedInstance opened = opener.read(id, caller);
 		InstanceStatus status = opened.instance().status();
@@ -77,7 +76,6 @@ public class InstanceQueryService {
 				failed && !InstanceForCaller.NO_ACK.equals(opened.instance().errorCode()));
 	}
 
-	/** One instance with every version of its data. */
 	public InstanceWithRevisions history(Caller caller, UUID id) {
 		OpenedInstance opened = opener.read(id, caller);
 		return new InstanceWithRevisions(opened, instances.findRevisions(id));
@@ -100,7 +98,6 @@ public class InstanceQueryService {
 		return listed(rows);
 	}
 
-	/** Records this person started. */
 	public List<ListedInstance> startedBy(Caller caller) {
 		access.requirePerson(caller);
 		return listed(instances.findStartedBy(caller.id(), LIMIT));

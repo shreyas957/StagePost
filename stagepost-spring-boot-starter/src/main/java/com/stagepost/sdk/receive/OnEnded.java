@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a method that hears when a record ended without being delivered. It takes one {@link EndedEvent}.
+ * Marks a method that is called when a record ended without being delivered. It takes one {@link EndedEvent}.
  * It can run more than once for the same event, so it must be safe to repeat.
  *
  * <p>Created: 2026-12-29

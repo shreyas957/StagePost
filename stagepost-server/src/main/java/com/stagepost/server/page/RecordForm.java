@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import com.stagepost.api.ErrorCode;
 import com.stagepost.engine.definition.FieldType;
+import com.stagepost.engine.move.Fields;
 import com.stagepost.server.error.RequestRefusedException;
 import com.stagepost.server.instance.InstanceForCaller;
 
@@ -73,16 +73,13 @@ record RecordForm(int visit, int revision, String action, String comment, Map<St
 	}
 
 	private static boolean same(Object value, Object current) {
-		if (value instanceof BigDecimal number && current instanceof Number) {
-			return number.compareTo(new BigDecimal(current.toString())) == 0;
-		}
 		if (value instanceof String text && current instanceof String before) {
 			return text.equals(Shown.lines(before));
 		}
-		return Objects.equals(value, current) || (value == null && "".equals(current));
+		return Fields.same(value, current) || (value == null && "".equals(current));
 	}
 
-	/** Leaves out what was typed, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "RecordForm[visit=" + visit + ", action=" + action + "]";

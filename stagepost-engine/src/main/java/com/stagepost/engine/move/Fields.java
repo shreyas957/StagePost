@@ -53,6 +53,7 @@ public final class Fields {
 		return !(number instanceof Double || number instanceof Float) || Double.isFinite(number.doubleValue());
 	}
 
+	/** Numbers are compared by value, so 10 is the same as 10.0. */
 	public static boolean same(Object left, Object right) {
 		if (left instanceof Number a && right instanceof Number b && isNumber(a) && isNumber(b)) {
 			return new BigDecimal(a.toString()).compareTo(new BigDecimal(b.toString())) == 0;

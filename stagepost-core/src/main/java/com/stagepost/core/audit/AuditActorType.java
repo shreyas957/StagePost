@@ -12,7 +12,7 @@ public enum AuditActorType {
 
 	PERSON,
 
-	/** For v2. */
+	/** Reserved for software agents. Nothing writes it yet. */
 	AGENT,
 
 	/** A calling service. */

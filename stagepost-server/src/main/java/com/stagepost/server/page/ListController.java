@@ -50,7 +50,6 @@ class ListController {
 		return list("my-records", queries.startedBy(caller.get()), model);
 	}
 
-	/** For admins and workflow owners. */
 	@GetMapping("/status")
 	String status(Model model) {
 		definitions.requireManager(caller.get());

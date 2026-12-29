@@ -41,7 +41,7 @@ public record OpenedInstance(WorkflowInstance instance, ClientService client, Wo
 				current().state(), current().visit(), past);
 	}
 
-	/** Leaves out the record, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "OpenedInstance[" + instance + "]";

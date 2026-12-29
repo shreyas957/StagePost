@@ -23,7 +23,7 @@ public record StartRequest(String workflow, String recordKey, String starterId, 
 
 	public static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
 
-	/** Leaves out the data, so that it cannot end up in a log. */
+	/** Without record data, because this may be logged. */
 	@Override
 	public String toString() {
 		return "StartRequest[workflow=" + workflow + "]";
