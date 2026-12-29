@@ -1,9 +1,30 @@
+# Local development only.
 services:
   postgres:
-    image: 'postgres:latest'
+    image: 'postgres:18'
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      POSTGRES_DB: stagepost
+      POSTGRES_USER: stagepost
+      POSTGRES_PASSWORD: secret
     ports:
-      - '5432'
+      - '5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U stagepost -d stagepost']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  kafka:
+    image: 'apache/kafka:4.4.0'
+    ports:
+      - '9092:9092'
+    healthcheck:
+      test: ['CMD-SHELL', '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1']
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  postgres-data:
