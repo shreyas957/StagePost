@@ -81,6 +81,11 @@ Recommended: a token is a calling service's when its client ID is registered in 
 Recommended: lists show no record data, only key, type, state, starter and waiting time. `masked` fields are then covered until opened on the record page.
 **Decided 2026-12-29:** as recommended.
 
+**17. May a state use the admin role?**
+The base doc says an admin never sees record data, but a workflow file could give the admin role a state.
+Recommended: refuse such a file at upload.
+**Decided 2026-12-29:** as recommended.
+
 ## Can wait
 
 **12. How long is record data kept after an instance ends?** Recommended: v1 keeps it, as the base doc says. Must be answered before real data.

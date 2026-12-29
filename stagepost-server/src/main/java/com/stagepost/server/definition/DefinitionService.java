@@ -1,5 +1,7 @@
 package com.stagepost.server.definition;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,6 +16,7 @@ import com.stagepost.core.workflow.WorkflowVersion;
 import com.stagepost.core.workflow.WorkflowVersionRepository;
 import com.stagepost.engine.checker.CheckResult;
 import com.stagepost.engine.checker.WorkflowChecker;
+import com.stagepost.engine.definition.WorkflowDefinition;
 import com.stagepost.engine.reader.InvalidWorkflowException;
 import com.stagepost.engine.reader.WorkflowReader;
 import com.stagepost.server.error.RequestRefusedException;
@@ -133,7 +136,9 @@ public class DefinitionService {
 	private List<VersionWarning> check(String yaml, String workflowKey) {
 		CheckResult result;
 		try {
-			result = checker.check(reader.read(yaml), workflowKey);
+			WorkflowDefinition definition = reader.read(yaml);
+			result = checker.check(definition, workflowKey);
+			refuseAdminRole(definition, result.refusals());
 		}
 		catch (InvalidWorkflowException ex) {
 			throw invalid(ex.problems());
@@ -142,6 +147,22 @@ public class DefinitionService {
 			throw invalid(result.refusals());
 		}
 		return result.warnings().stream().map(found -> new VersionWarning(found.line(), found.message())).toList();
+	}
+
+	/** The checker does not know the admin role, because it is a setting of the server. */
+	private void refuseAdminRole(WorkflowDefinition definition, List<com.stagepost.engine.definition.WorkflowProblem> others) {
+		List<com.stagepost.engine.definition.WorkflowProblem> problems = new ArrayList<>(others);
+		definition.states()
+			.values()
+			.stream()
+			.filter(state -> access.isAdminRole(state.role()))
+			.map(state -> new com.stagepost.engine.definition.WorkflowProblem(state.line(), "state " + state.name()
+					+ ": " + state.role() + " is the role of admins, who never see record data"))
+			.forEach(problems::add);
+		if (problems.size() > others.size()) {
+			problems.sort(Comparator.comparingInt(com.stagepost.engine.definition.WorkflowProblem::line));
+			throw invalid(problems);
+		}
 	}
 
 	private static RequestRefusedException invalid(

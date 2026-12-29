@@ -57,6 +57,10 @@ public class AccessRules {
 		return caller.roles().contains(adminRole);
 	}
 
+	public boolean isAdminRole(String role) {
+		return adminRole.equals(role);
+	}
+
 	/** Whether the person may upload workflow files for this client. */
 	public boolean isOwner(Caller caller, ClientService client) {
 		return caller.roles().contains(client.ownerRole());

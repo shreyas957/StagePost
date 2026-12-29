@@ -138,6 +138,7 @@ All refusals from the base doc, plus these, which it does not list but which wou
 
 - `edit`, `requires` or a condition names a field that is not under `fields`
 - `notBy` names something that is not a `TASK` state or `STARTER`
+- a state's `role` is the admin role (`stagepost.security.admin-role`), because admins never see record data
 - a state is named `STARTER`, which would be confused with the reserved word
 - `role: STARTER` together with `notBy: [STARTER]`, or with `people` above 1, because nobody could finish it
 - `people` below 1

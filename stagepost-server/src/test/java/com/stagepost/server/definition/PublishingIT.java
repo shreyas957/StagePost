@@ -143,4 +143,13 @@ class PublishingIT extends ServerIT {
 			.contains("प्रबंधक_é");
 	}
 
+	/** An admin never sees record data, so the admin role cannot also be the role of a state. */
+	@Test
+	void theAdminRoleCannotActInAState() {
+		String yaml = workflowFile("beneficiary-change").replace("PAYMENTS_CHECKER", "STAGEPOST_ADMIN");
+		Answer answer = upload(OWNER, client, "beneficiary-change", yaml).refused(ErrorCode.INVALID_WORKFLOW);
+		assertThat(answer.body().path("problems").size()).isEqualTo(1);
+		assertThat(answer.body().path("problems").path(0).path("line").asInt()).isEqualTo(5);
+	}
+
 }
