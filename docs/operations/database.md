@@ -40,7 +40,7 @@ At its start, the server creates the tables and gives `stagepost_app` its rights
 
 ## Updates
 
-The tables are changed by [Flyway](https://documentation.red-gate.com/flyway) when a newer server starts. Make a backup first.
+The tables are changed by [Flyway](https://documentation.red-gate.com/flyway) when a newer server starts. The files are in `config/db/migration` of the project, and the build puts them into the server's jar. Never edit a file that has already run: Flyway compares them and refuses to start. Add a new one instead. Make a backup before an update.
 
 ## Backup and size
 

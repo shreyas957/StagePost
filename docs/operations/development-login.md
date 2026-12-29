@@ -2,7 +2,7 @@
 
 # Development login
 
-`docker compose up` starts a Keycloak with people, roles and clients that are ready to use. The server finds its settings in `config/application.properties`, if you start it in the project's folder.
+`docker compose up` starts a Keycloak with people, roles and clients that are ready to use. The server finds its settings in `config/dev/application-dev.properties`, if you start it in the project's folder.
 
 > [!CAUTION]
 > All passwords and secrets here are public. Never use this realm anywhere else.
@@ -71,7 +71,7 @@ Your changes survive a restart, but not a new container. To go back to the origi
 docker compose up -d --force-recreate keycloak
 ```
 
-People keep their IDs, because the file `keycloak/stagepost-realm.json` sets them.
+People keep their IDs, because the file `config/dev/keycloak/stagepost-realm.json` sets them.
 
 ---
 

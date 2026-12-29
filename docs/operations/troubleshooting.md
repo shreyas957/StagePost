@@ -8,7 +8,7 @@ For problems in a team's application, see [Troubleshooting an application](../ap
 
 | Message | What to do |
 | --- | --- |
-| `stagepost.security.rolesClaim` ... `must not be blank` | The login is not configured. On your computer, start the server in the project's folder. Elsewhere, set the [five values](configuration.md#what-you-must-set) |
+| `stagepost.security.rolesClaim` ... `must not be blank` | The login is not configured. On your computer, start the server in the project's folder. If `SPRING_PROFILES_ACTIVE` is set, check that the file of [that environment](configuration.md#environments) exists. Elsewhere, set the [five values](configuration.md#what-you-must-set) |
 | `Set spring.security.oauth2.resourceserver.jwt.issuer-uri ...` | The same |
 | `password authentication failed for user "stagepost_app"` | Wrong password, or the user does not exist. See [Database](database.md#set-it-up). In the development setup, the volume can be older than the user: `docker compose down -v` deletes it, with all data |
 | `role "stagepost_app" does not exist` | Create it before the first start |

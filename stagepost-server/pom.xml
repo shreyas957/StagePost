@@ -153,6 +153,16 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- the Flyway migrations, the same in every environment -->
+			<resource>
+				<directory>../config/db/migration</directory>
+				<targetPath>db/migration</targetPath>
+			</resource>
+		</resources>
 		<testResources>
 			<testResource>
 				<directory>src/test/resources</directory>

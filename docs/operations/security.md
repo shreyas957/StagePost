@@ -45,7 +45,7 @@ An ID that you may not see gets the same answer as one that does not exist.
 **Login**
 
 - Use your own [login provider](login-provider.md), and your own values for every login setting.
-- Do not copy the `config` folder or the Keycloak realm. Their secrets are public.
+- Do not copy the folder `config/dev`. Its secrets are public.
 - Have no client like `stagepost-dev`. A program should never handle a person's password.
 - [Check one person's ID](login-provider.md#3-check-one-persons-id) in all places.
 

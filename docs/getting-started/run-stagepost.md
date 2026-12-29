@@ -56,7 +56,7 @@ On Linux or macOS:
 java -jar stagepost-server/target/stagepost-server-0.0.1-SNAPSHOT.jar
 ```
 
-Start it **in the project's folder**. The settings for the development login are in `config/application.properties` there, and Spring Boot reads that file only from the folder you start in.
+Start it **in the project's folder**. The settings for the development login are in `config/dev/application-dev.properties` there, and Spring Boot looks for them only in the folder you start in.
 
 StagePost creates its tables at the first start. It is ready when the log says `Started StagePostServerApplication`.
 
@@ -81,7 +81,7 @@ The data stays. `docker compose down -v` deletes the containers **and the local 
 | What you see | What to do |
 | --- | --- |
 | `password authentication failed for user "stagepost_app"` | The database volume is older than that user. If you do not need the data, `docker compose down -v` deletes it, and the next start creates it again |
-| `stagepost.security.rolesClaim` ... `must not be blank` | You started the server in another folder. Start it in the project's folder |
+| `stagepost.security.rolesClaim` ... `must not be blank` | You started the server in another folder, or `SPRING_PROFILES_ACTIVE` is not `dev`. Start it in the project's folder |
 | `Port 8080 was already in use` | Another program uses it. The development login only knows port 8080, so stop the other program |
 | The browser cannot open the login page | Is Keycloak running? `docker compose ps` must show it as healthy |
 

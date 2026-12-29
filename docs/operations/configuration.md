@@ -7,13 +7,39 @@ All settings of the StagePost server. Those of the SDK are under [SDK settings](
 The server is a Spring Boot application, so there are several ways to set them:
 
 - **Environment variables.** Best for a server. Write the name in capital letters, turn `.` into `_`, and leave out `-`: `stagepost.security.roles-claim` becomes `STAGEPOST_SECURITY_ROLESCLAIM`.
-- **A file** `config/application.properties` in the folder where the server is started.
+- **A file** `config/application.properties` in the folder where the server is started. If you have several environments, use [one folder for each](#environments).
 - **On the command line:** `java -jar stagepost-server-0.0.1-SNAPSHOT.jar --server.port=9000`.
 
-The command line wins over environment variables, and those win over the file.
+The command line wins over environment variables, and those win over the files.
 
-> [!NOTE]
-> The project's own `config/application.properties` has the settings of the [development login](development-login.md), with a public secret. Do not copy it to a server.
+## Environments
+
+The project's `config` folder has one folder for each environment. Only `dev` exists so far:
+
+```text
+config
+├── db/migration                    the tables, the same everywhere
+└── dev
+    ├── application-dev.properties  the settings of the server
+    └── keycloak                    the development login
+```
+
+The name of the environment is a Spring profile. The server reads only the file that ends in that name. Without a choice, it is `dev`.
+
+To add `sit`:
+
+1. Create `config/sit/application-sit.properties` with the [settings you must set](#what-you-must-set), the database and Kafka.
+2. Start the server in the folder that contains `config`, with `SPRING_PROFILES_ACTIVE=sit`. In PowerShell:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'sit'
+java -jar stagepost-server\target\stagepost-server-0.0.1-SNAPSHOT.jar
+```
+
+> [!IMPORTANT]
+> Always put the environment into the file name. Spring Boot reads a plain `application.properties` from every folder in `config`, whatever the environment is.
+
+Keep passwords and secrets out of these files if they are in Git. Set them as environment variables. The secrets in `config/dev` are public: do not use them on a server.
 
 ## What you must set
 

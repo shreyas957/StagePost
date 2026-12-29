@@ -46,7 +46,7 @@ services:
       - '127.0.0.1:8180:8080'
     volumes:
       # Read when the container is created: test people, roles and clients.
-      - ./keycloak:/opt/keycloak/data/import:ro
+      - ./config/dev/keycloak:/opt/keycloak/data/import:ro
     healthcheck:
       test: ['CMD-SHELL', "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep -q 'HTTP/1.0 200'; } 0<>/dev/tcp/localhost/9000"]
       interval: 5s

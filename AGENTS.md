@@ -4,7 +4,7 @@ Workflow service. A team defines a workflow in YAML; StagePost moves one record 
 
 Full spec: "Workflow service design doc.md" ("the doc" below), kept in the StagePost project files, not in this folder. Read only the section a task needs.
 
-Documentation in `docs/`, more exact than the doc; start at `docs/README.md` and open only the page you need: `reference/` (API, errors, events, limits), `operations/configuration.md` (settings), `architecture/` (classes, transactions, tables, delivery, SDK). When behaviour changes, change its page in the same commit; each fact has one place. Working files in `docs/project/`: `plan.md` (all tasks in build order, with done marks), `open-questions.md` (Shreyas's decisions on gaps in the doc; ask about new gaps, do not assume).
+Documentation in `docs/`, more exact than the doc; start at `docs/README.md` and open only the page you need: `reference/` (API, errors, events, limits), `operations/configuration.md` (settings), `architecture/` (classes, transactions, tables, delivery, SDK). When behaviour changes, change its page in the same commit; each fact has one place.
 
 ## Stack
 
@@ -12,19 +12,19 @@ Java 21, Spring Boot 4.2, Maven multi-module, PostgreSQL + Flyway, `JdbcClient` 
 
 ## Modules
 
-The root `stagepost` project has no code: parent POM, Maven wrapper, `compose.yaml`. Group ID `com.stagepost`.
+The root `stagepost` project has no code: parent POM, Maven wrapper, `compose.yaml` and `config/`: `db/migration` (Flyway, the same everywhere; never edit a migration that has run) and one folder per environment, only `dev` so far, chosen by Spring profile. Group ID `com.stagepost`.
 
 - `stagepost-api` (`com.stagepost.api`): REST and Kafka request, response and event classes, nothing else. Other teams get this jar through the SDK. Depends on no other module
 - `stagepost-core` (`com.stagepost.core`): types, enums, entities as plain records, repository interfaces. No logic, SQL or Spring. Depends on no other module
 - `stagepost-engine` (`com.stagepost.engine`): YAML reading, checks, moves, conditions. No Spring, database or Kafka. Depends on core
 - `stagepost-spring-boot-starter` (`com.stagepost.sdk`): the SDK. Depends on api only, never on core, engine or server, so entities stay out of other teams' apps
-- `stagepost-server` (`com.stagepost.server`): the runnable app. Controllers, SQL repositories, migrations; packages `definition`, `instance`, `outbox`, `delivery`, `audit`, `security`, `web`, `page`. Depends on api, core and engine
+- `stagepost-server` (`com.stagepost.server`): the runnable app. Controllers, SQL repositories; packages `definition`, `instance`, `outbox`, `delivery`, `audit`, `security`, `web`, `page`. Depends on api, core and engine
 
 Sample apps are not part of this project. Where the doc's module layout or samples differ, this file wins.
 
 ## Working rules
 
-- Tasks live only in `docs/project/plan.md`. Read just the current milestone. Do the task Shreyas asks for, and mark it `[x]` there when its "Finished when" is true.
+- Do the task Shreyas asks for. Ask about gaps in the doc, do not assume.
 - Every new Java file starts its main type (or `package-info.java`) with Javadoc in this form. Never put record data or secrets in it. Do not change the author or date when editing later.
 
 ```java

@@ -2,7 +2,7 @@
 
 # Tables
 
-StagePost's own tables in PostgreSQL. The exact definition is the migration [V1__schema.sql](../../stagepost-server/src/main/resources/db/migration/V1__schema.sql). This page explains it. How to set up the database is under [Database](../operations/database.md).
+StagePost's own tables in PostgreSQL. The exact definition is the migration [V1__schema.sql](../../config/db/migration/V1__schema.sql). This page explains it. How to set up the database is under [Database](../operations/database.md).
 
 ```mermaid
 erDiagram

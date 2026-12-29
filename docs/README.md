@@ -106,10 +106,3 @@ The pages are in reading order. Each page links to the next one at the bottom.
 ### Contributing
 
 - [Build and test](contributing/build-and-test.md): Commands, tests, and how to change this documentation
-
-## Working files of the project
-
-These are not part of the documentation. The developers use them.
-
-- [Plan](project/plan.md): the tasks, and which are done
-- [Open questions](project/open-questions.md): decisions and their reasons

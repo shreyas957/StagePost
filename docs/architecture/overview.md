@@ -30,7 +30,7 @@ flowchart TD
 | `stagepost-api` | The requests, answers and events of REST and Kafka, and `ErrorCode` | Anything else. It is part of every team's application |
 | `stagepost-core` | One record per table, enums, repository interfaces | Logic, SQL, Spring |
 | `stagepost-engine` | Reading, checking and running workflow files | Spring, database, Kafka |
-| `stagepost-server` | The application: REST, pages, services, SQL, migrations, Kafka | Rules of workflows. They belong in the engine |
+| `stagepost-server` | The application: REST, pages, services, SQL, Kafka. The migrations are in `config/db/migration` and become part of its jar | Rules of workflows. They belong in the engine |
 | `stagepost-spring-boot-starter` | The SDK | `core`, `engine` or `server` |
 
 The SDK does not depend on `stagepost-core`, so StagePost's tables never become part of another team's application. The engine has no Spring, so its tests need no container.
