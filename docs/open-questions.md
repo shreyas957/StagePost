@@ -91,3 +91,33 @@ Recommended: lists show no record data, only key, type, state, starter and waiti
 
 **14. Is StagePost the public name?** The base doc still has this open, while the project, the group ID and the packages already use it.
 **Decided 2026-12-29:** yes.
+
+## Small choices made while building V1
+
+Made by Claude on 2026-12-29, because Shreyas asked for V1 to be completed. Each can still be changed.
+
+**Requests**
+
+- A request without a needed part, such as `visit`, gets `BAD_REQUEST`. A client key that is already registered gets `INVALID_DATA`.
+- Numbers with more than 1000 digits, the character `\0` and broken Unicode get `INVALID_DATA`, because PostgreSQL or a calculation could fail on them.
+- `pageUrl` must have exactly the registered host, including a port.
+- A repeated start answers with the instance as it is now, not as it was then.
+- Lists end after 200 records. There is no paging.
+
+**Rights**
+
+- A calling service that tries to act as a person gets `NOT_PERMITTED`. The starter gets `NOT_ALLOWED_HERE` when retrying or closing a failed delivery.
+- The inbox, on the page and over REST, also lists failed deliveries the person may retry.
+
+**Delivery**
+
+- An error code from a team that is not in capital letters, digits and `_`, or that is `NO_ACK`, is stored as `UNKNOWN`. Only the server may say `NO_ACK`.
+
+**Pages**
+
+- An admin can also register an application on the Workflows page. The base doc has only the REST call for it.
+- A workflow file is pasted into the page, not chosen as a file.
+- People appear by their login ID, because StagePost has no list of names. For yourself it says "You".
+- The status page does not show record keys, because a key can identify a customer.
+- If someone else changed a field while a page was open, that page cannot be sent any more. Its old inputs would undo the change.
+- Times are in UTC.

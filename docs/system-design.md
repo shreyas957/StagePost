@@ -199,10 +199,11 @@ JexlEngine engine = new JexlBuilder()
 | | `DefinitionCache` | Parsed workflow per version ID. A version never changes, so entries never expire |
 | `instance` | `StartService` | Starts an instance |
 | | `MoveService` | The seven-step move; cancel |
-| | `InstanceQueryService` | One instance, history, inbox, my records |
-| `delivery` | `OutboxWriter` | Adds an event inside the current transaction |
+| | `InstanceQueryService` | One instance, history, inbox, my records, the status list |
+| `outbox` | `OutboxWriter` | Adds an event inside the current transaction |
 | | `OutboxPublisher` | Sends events every second |
-| | `AckListener` | Reads acknowledgements |
+| | `TopicCreator` | Creates each client's two topics |
+| `delivery` | `AckListener` | Reads acknowledgements |
 | | `DeliveryService` | Status changes from acknowledgements, retry, close, no acknowledgement |
 | | `AckTimeoutJob` | Finds deliveries without an acknowledgement, every minute |
 | `audit` | `AuditWriter` | Adds one row to the instance's chain |
@@ -211,7 +212,10 @@ JexlEngine engine = new JexlBuilder()
 | | `BearerTokenReader`, `ClaimsReader` | A token to a `Caller` |
 | `web` | `InstanceController`, `InboxController`, `WorkflowController`, `ClientController` | REST |
 | | `ProblemHandler` | Exceptions to `application/problem+json` |
-| | page controllers | Inbox pages, milestone 8 |
+| | `BodyLimitFilter` | Stops reading an API request at 4 times `stagepost.record.max-size` |
+| `page` | `ListController`, `RecordController`, `WorkflowPageController` | The pages. They call the same services and contain no rules |
+| | `PageErrors` | Exceptions to an error page |
+| `error`, `json`, `sql` | `RequestRefusedException`, `Json`, `Times` | Shared by the packages above |
 
 Repository classes (`JdbcInstanceRepository` and so on) sit in the package that uses them. Services own the transaction; controllers and repositories never start one.
 
@@ -381,6 +385,9 @@ Limits are defaults and can be changed in `application.properties`.
 | --- | --- | --- |
 | `stagepost.record.max-size` | `256KB` | Server. Must stay well below Kafka's message limit (1 MB by default) |
 | `stagepost.delivery.ack-timeout` | `15m` | Server |
+| `stagepost.delivery.ack-check-interval` | `1m` | Server. How often it looks for missing acknowledgements |
+| `stagepost.outbox.publish-interval` | `1s` | Server |
+| `stagepost.outbox.topic-partitions` | `3` | Server. For new topics |
 | `stagepost.security.roles-claim` | None, must be set. `application.properties` has Keycloak's | Server, from milestone 6. Path of the role list in the token, such as `realm_access.roles` |
 | `stagepost.security.admin-role` | `STAGEPOST_ADMIN` | Server. The provider's role for StagePost's admins |
 | `stagepost.security.person-id-claim` | `sub` | Server. For providers whose `sub` differs per application. The SDK needs the same value |

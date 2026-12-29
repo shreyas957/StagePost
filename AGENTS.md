@@ -18,7 +18,7 @@ The root `stagepost` project has no code: parent POM, Maven wrapper, `compose.ya
 - `stagepost-core` (`com.stagepost.core`): types, enums, entities as plain records, repository interfaces. No logic, SQL or Spring. Depends on no other module
 - `stagepost-engine` (`com.stagepost.engine`): YAML reading, checks, moves, conditions. No Spring, database or Kafka. Depends on core
 - `stagepost-spring-boot-starter` (`com.stagepost.sdk`): the SDK. Depends on api only, never on core, engine or server, so entities stay out of other teams' apps
-- `stagepost-server` (`com.stagepost.server`): the runnable app. Controllers, SQL repositories, migrations; packages `definition`, `instance`, `delivery`, `audit`, `security`, `web`. Depends on api, core and engine
+- `stagepost-server` (`com.stagepost.server`): the runnable app. Controllers, SQL repositories, migrations; packages `definition`, `instance`, `outbox`, `delivery`, `audit`, `security`, `web`, `page`. Depends on api, core and engine
 
 Sample apps are not part of this project. Where the doc's module layout or samples differ, this file wins.
 
