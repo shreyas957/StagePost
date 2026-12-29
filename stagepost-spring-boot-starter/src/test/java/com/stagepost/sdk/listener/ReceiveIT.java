@@ -3,6 +3,7 @@ package com.stagepost.sdk.listener;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -104,15 +105,28 @@ class ReceiveIT {
 
 	private static ConfigurableApplicationContext startApp() {
 		return new SpringApplicationBuilder(LendingApp.class).web(WebApplicationType.NONE)
-			.properties(Map.of("stagepost.url", "http://localhost:1", "stagepost.client-key", "lending",
-					"stagepost.save-retries", "1",
-					"spring.kafka.bootstrap-servers", kafka.getBootstrapServers(),
-					// the application's own Kafka settings must not disturb the SDK
-					"spring.kafka.consumer.value-deserializer",
-					"org.apache.kafka.common.serialization.LongDeserializer", "spring.kafka.consumer.group-id",
-					"lending-app", "spring.datasource.url", postgres.getJdbcUrl(), "spring.datasource.username",
-					postgres.getUsername(), "spring.datasource.password", postgres.getPassword()))
+			.properties(settings())
 			.run();
+	}
+
+	private static Map<String, Object> settings() {
+		Map<String, Object> settings = new HashMap<>();
+		settings.put("stagepost.url", "http://localhost:1");
+		settings.put("stagepost.client-key", "lending");
+		settings.put("stagepost.save-retries", "1");
+		settings.put("spring.datasource.url", postgres.getJdbcUrl());
+		settings.put("spring.datasource.username", postgres.getUsername());
+		settings.put("spring.datasource.password", postgres.getPassword());
+		settings.put("spring.kafka.bootstrap-servers", kafka.getBootstrapServers());
+		// the application's own Kafka settings must not disturb the SDK
+		settings.put("spring.kafka.consumer.value-deserializer",
+				"org.apache.kafka.common.serialization.LongDeserializer");
+		settings.put("spring.kafka.consumer.group-id", "lending-app");
+		settings.put("spring.kafka.consumer.properties.max.poll.interval.ms", "900");
+		settings.put("spring.kafka.producer.retries", "0");
+		settings.put("spring.kafka.producer.properties.enable.idempotence", "false");
+		settings.put("spring.kafka.producer.properties.max.in.flight.requests.per.connection", "10");
+		return settings;
 	}
 
 	@Test
@@ -179,6 +193,16 @@ class ReceiveIT {
 		BlockingQueue<Object> heard = app.getBean(LendingApp.class).heard;
 		assertThat(heard.poll(60, TimeUnit.SECONDS)).isEqualTo(new StateEvent(instance, "loan", "committee", 4, "LOAN-9"));
 		assertThat(heard.poll(60, TimeUnit.SECONDS)).isEqualTo(new EndedEvent(instance, "loan", "CANCELLED", null, "LOAN-9"));
+	}
+
+	@Test
+	void aNotificationThatKeepsFailingDoesNotBlockTheNextEvent() {
+		UUID instance = UUID.randomUUID();
+		send(instance, json.writeValueAsString(
+				new StateEnteredEvent(UUID.randomUUID(), instance, "always-fails", "committee", 4, "LOAN-9")));
+		DeliverEvent event = deliver("loan");
+		send(event.instanceId(), json.writeValueAsString(event));
+		assertThat(acksFor(event.instanceId(), 1)).hasSize(1);
 	}
 
 	private static DeliverEvent deliver(String workflow) {
@@ -249,6 +273,11 @@ class ReceiveIT {
 		@OnState("loan")
 		public void onState(StateEvent event) {
 			this.heard.add(event);
+		}
+
+		@OnState("always-fails")
+		public void alwaysFails(StateEvent event) {
+			throw new IllegalStateException("on purpose");
 		}
 
 		@OnEnded("loan")

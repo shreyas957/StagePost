@@ -5,8 +5,8 @@ import java.util.UUID;
 import com.stagepost.api.ErrorCode;
 
 /**
- * A workflow could not be started. With a {@link #code()}, StagePost refused it and nothing was created.
- * Without one there was no usable answer, so the instance may or may not exist.
+ * A workflow could not be started. With a {@link #code()}, StagePost refused it and nothing was created,
+ * except with {@link ErrorCode#INTERNAL_ERROR}. With that or without a code, the instance may or may not exist.
  *
  * <p>Created: 2026-12-29
  *

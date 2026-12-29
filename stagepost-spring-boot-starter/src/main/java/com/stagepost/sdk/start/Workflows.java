@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import com.stagepost.api.ErrorCode;
 import com.stagepost.api.instance.InstanceAnswer;
@@ -37,6 +38,9 @@ public class Workflows {
 	private static final Logger log = LoggerFactory.getLogger(Workflows.class);
 
 	private static final int TRIES = 3;
+
+	// Others would arrive as "?" in the header, so two different keys could become the same.
+	private static final Pattern KEY = Pattern.compile("[\\x20-\\x7e]{1,100}");
 
 	private static final Duration WAIT = Duration.ofMillis(500);
 
@@ -71,7 +75,7 @@ public class Workflows {
 	 */
 	public InstanceAnswer start(WorkflowStart start) {
 		byte[] body = this.json.write(toRequest(start));
-		String key = (start.idempotencyKey() != null) ? start.idempotencyKey() : UUID.randomUUID().toString();
+		String key = key(start);
 		for (int attempt = 1;; attempt++) {
 			try {
 				Answer answer = send(key, body);
@@ -95,6 +99,16 @@ public class Workflows {
 			}
 			pause(WAIT.multipliedBy(attempt));
 		}
+	}
+
+	private static String key(WorkflowStart start) {
+		String key = start.idempotencyKey();
+		if (key == null) {
+			return UUID.randomUUID().toString();
+		}
+		Assert.isTrue(!key.isBlank() && KEY.matcher(key).matches(),
+				"idempotencyKey must have 1 to 100 letters, digits or signs from ASCII");
+		return key;
 	}
 
 	private StartRequest toRequest(WorkflowStart start) {

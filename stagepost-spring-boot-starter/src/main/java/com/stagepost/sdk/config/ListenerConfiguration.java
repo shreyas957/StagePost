@@ -51,6 +51,8 @@ class ListenerConfiguration {
 	private static final List<Duration> WAITS = List.of(Duration.ofSeconds(1), Duration.ofSeconds(5),
 			Duration.ofSeconds(15));
 
+	private static final int KAFKA_DEFAULT_MILLIS = 300_000;
+
 	@Bean
 	HandlerRegistry stagePostHandlerRegistry(ConfigurableListableBeanFactory beans) {
 		return new HandlerRegistry(beans);
@@ -70,6 +72,10 @@ class ListenerConfiguration {
 		config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
 		config.put(ProducerConfig.ACKS_CONFIG, "all");
 		config.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+		// Without repeats Kafka accepts only these two, and the application may have set others for itself.
+		config.put(ProducerConfig.RETRIES_CONFIG, Integer.MAX_VALUE);
+		config.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION, 5);
+		config.remove(ProducerConfig.TRANSACTIONAL_ID_CONFIG);
 		config.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 10_000);
 		config.put(ProducerConfig.LINGER_MS_CONFIG, 0);
 		config.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 5_000);
@@ -101,10 +107,18 @@ class ListenerConfiguration {
 		config.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
 		// Kafka's time limit is per batch. With one event in it, waiting before a retry can never exceed it.
 		config.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 1);
+		config.put(ConsumerConfig.MAX_POLL_INTERVAL_MS_CONFIG, timeForOneEvent(config));
 		// StagePost creates the topics, perhaps after this application has started.
 		config.put(ConsumerConfig.ALLOW_AUTO_CREATE_TOPICS_CONFIG, false);
 		config.put(ConsumerConfig.METADATA_MAX_AGE_CONFIG, 30_000);
 		return config;
+	}
+
+	// With less time than the retries need, Kafka would give a failing notification again and again.
+	private static int timeForOneEvent(Map<String, Object> config) {
+		Object own = config.get(ConsumerConfig.MAX_POLL_INTERVAL_MS_CONFIG);
+		return (own != null) ? Math.max(Integer.parseInt(own.toString().trim()), KAFKA_DEFAULT_MILLIS)
+				: KAFKA_DEFAULT_MILLIS;
 	}
 
 }

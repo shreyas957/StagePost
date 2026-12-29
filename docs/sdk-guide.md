@@ -4,7 +4,7 @@ How to connect a Spring Boot application to StagePost. The examples are a small 
 
 With the SDK, an application starts workflows and receives the finished records. It keeps its own database, and a record reaches its tables only when the workflow has finished.
 
-Needed: Java 21, Spring Boot 4, a PostgreSQL database of its own, and Kafka.
+Needed: Java 21, Spring Boot 4.2 or newer, a PostgreSQL database of its own, and Kafka.
 
 ## 1. Get the library
 
@@ -184,7 +184,7 @@ catch (StartFailedException ex) {
 }
 ```
 
-With a code, nothing was started. Without one, starting again is safe: if the first start did arrive, the second gets `OPEN_INSTANCE_EXISTS`. For workflows with `oneAtATime: false`, set the same `.idempotencyKey(...)` on both instead.
+With a code, nothing was started, except with `INTERNAL_ERROR`: then the instance may or may not exist. Then, and without a code, starting again is safe: if the first start did arrive, the second gets `OPEN_INSTANCE_EXISTS`. For workflows with `oneAtATime: false`, set the same `.idempotencyKey(...)` on both instead.
 
 ## 6. Save the finished record
 

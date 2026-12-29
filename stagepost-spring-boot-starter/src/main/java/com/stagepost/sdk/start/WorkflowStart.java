@@ -70,7 +70,7 @@ public final class WorkflowStart {
 
 	/**
 	 * Only needed to repeat a start safely across several calls of {@link Workflows#start}, at most 100
-	 * characters. Without it, every call gets a new key.
+	 * ASCII characters. Without it, every call gets a new key.
 	 */
 	public WorkflowStart idempotencyKey(String idempotencyKey) {
 		this.idempotencyKey = idempotencyKey;

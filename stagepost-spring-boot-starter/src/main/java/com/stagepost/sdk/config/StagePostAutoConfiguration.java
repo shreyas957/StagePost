@@ -40,14 +40,16 @@ public class StagePostAutoConfiguration {
 
 	@Bean
 	@ConditionalOnMissingBean
-	Workflows workflows(StagePostProperties settings, RestClient.Builder restClient,
+	Workflows stagePostWorkflows(StagePostProperties settings, RestClient.Builder restClient,
 			ObjectProvider<ClientHttpRequestFactoryBuilder<?>> requestFactories,
 			ObjectProvider<HttpClientSettings> httpSettings, SdkJson json, ObjectProvider<ServiceLogin> serviceLogin,
 			ObjectProvider<StarterIdProvider> starterId) {
 		HttpClientSettings limits = httpSettings.getIfAvailable(HttpClientSettings::defaults)
 			.withTimeouts(settings.connectTimeout(), settings.readTimeout())
 			.withRedirects(HttpRedirects.DONT_FOLLOW);
-		RestClient client = restClient.baseUrl(settings.url())
+		// a copy, because the builder can be a single bean that the application also uses
+		RestClient client = restClient.clone()
+			.baseUrl(settings.url())
 			.requestFactory(requestFactories.getIfAvailable(ClientHttpRequestFactoryBuilder::detect).build(limits))
 			.build();
 		return new Workflows(client, json, serviceLogin.getIfAvailable(() -> StagePostAutoConfiguration::noLogin),

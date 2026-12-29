@@ -3,6 +3,7 @@ package com.stagepost.sdk.start;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import com.stagepost.api.ErrorCode;
@@ -22,6 +23,8 @@ import org.springframework.boot.http.client.autoconfigure.imperative.ImperativeH
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -177,6 +180,38 @@ class WorkflowsTests {
 		this.app.run(context -> assertThatIllegalArgumentException()
 			.isThrownBy(() -> context.getBean(Workflows.class).start(loan().data("secret-value")))
 			.withMessageNotContaining("secret-value"));
+	}
+
+	@Test
+	void refusesAKeyThatAHeaderCannotCarry() {
+		this.app.run(context -> {
+			Workflows workflows = context.getBean(Workflows.class);
+			// sent as "?", so two different keys would look the same to StagePost
+			for (String key : List.of("LOAN-\u00e9", "LOAN-\u0142", "LOAN\n1", " ", "x".repeat(101))) {
+				assertThatIllegalArgumentException().isThrownBy(() -> workflows.start(loan().idempotencyKey(key)))
+					.withMessageContaining("idempotencyKey");
+			}
+			assertThat(this.server.requests).isEmpty();
+		});
+	}
+
+	@Test
+	void leavesTheApplicationsOwnRestClientBuilderAlone() {
+		RestClient.Builder own = RestClient.builder().baseUrl("http://127.0.0.1:1");
+		this.app.withBean("own", RestClient.Builder.class, () -> own).run(context -> {
+			context.getBean(Workflows.class).start(loan());
+			assertThat(this.server.requests).hasSize(1);
+			assertThatExceptionOfType(ResourceAccessException.class)
+				.isThrownBy(() -> own.build().get().uri("/api/v1/instances").retrieve().toBodilessEntity());
+			assertThat(this.server.requests).hasSize(1);
+		});
+	}
+
+	@Test
+	void theApplicationMayHaveItsOwnBeanNamedWorkflows() {
+		this.app.withAllowBeanDefinitionOverriding(false)
+			.withBean("workflows", Object.class, Object::new)
+			.run(context -> assertThat(context).hasNotFailed().hasSingleBean(Workflows.class));
 	}
 
 	private static WorkflowStart loan() {

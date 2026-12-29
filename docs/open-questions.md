@@ -97,6 +97,9 @@ Recommended: refuse such a file at upload.
 **14. Is StagePost the public name?** The base doc still has this open, while the project, the group ID and the packages already use it.
 **Decided 2026-12-29:** yes.
 
+**18. Which Spring Boot versions can a team's application use?** The base doc says Spring Boot 4, but applications on 4.0 and 4.1 do not start with the SDK. Recommended: only 4.2 and newer.
+**Decided 2026-12-29:** as recommended.
+
 ## Small choices made while building V1
 
 Made by Claude on 2026-12-29, because Shreyas asked for V1 to be completed. Each can still be changed.
