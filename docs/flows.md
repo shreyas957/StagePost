@@ -151,7 +151,7 @@ flowchart TD
     g --> h
 ```
 
-The waits between tries (1, 5 and 15 seconds) stay well below Kafka's 5 minute limit for handling one batch, as long as the SDK reads a few events at a time (`max.poll.records` 10).
+The waits between tries (1, 5 and 15 seconds) stay well below Kafka's 5 minute limit for handling one batch, because the SDK reads one event at a time (`max.poll.records` 1).
 
 ## 5. Outbox publisher
 
