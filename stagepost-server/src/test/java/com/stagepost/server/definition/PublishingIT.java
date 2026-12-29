@@ -9,6 +9,9 @@ import com.stagepost.server.ServerIT;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -118,6 +121,26 @@ class PublishingIT extends ServerIT {
 	private Answer publish(String who, String workflow, int version, String reason) {
 		return post(who, "/clients/" + client + "/workflows/" + workflow + "/versions/" + version + "/publish",
 				(reason != null) ? Map.of("warningsReason", reason) : null);
+	}
+
+	@Test
+	void textThatPostgresCannotStoreIsRefusedInAReason() {
+		int version = upload(OWNER, client, "beneficiary-change",
+				workflowFile("beneficiary-change").replace("notBy: [STARTER]", "")).ok().body().path("version").asInt();
+		send(HttpMethod.POST, ADMIN,
+				"/clients/" + client + "/workflows/beneficiary-change/versions/" + version + "/publish",
+				MediaType.APPLICATION_JSON, "{\"warningsReason\":\"a\\ud800\"}", Map.of())
+			.refused(ErrorCode.INVALID_DATA);
+	}
+
+	@Test
+	void namesOutsideEnglishStayAsWritten() {
+		publish(client, "beneficiary-change",
+				workflowFile("beneficiary-change").replace("PAYMENTS_CHECKER", "प्रबंधक_é"));
+		UUID id = startBeneficiary(client);
+		assertThat(get("officer-a", "/instances/" + id).status()).isEqualTo(200);
+		assertThat(jdbc.sql("select yaml from workflow_version order by id desc limit 1").query(String.class).single())
+			.contains("प्रबंधक_é");
 	}
 
 }

@@ -97,8 +97,7 @@ class WorkflowPageController {
 	@PostMapping("/{clientKey}/new")
 	String upload(@PathVariable String clientKey, @RequestParam String workflow, @RequestParam String yaml, Model model,
 			HttpServletResponse response, RedirectAttributes next) {
-		// Browsers send every line break as \r\n
-		String file = yaml.replace("\r\n", "\n");
+		String file = Shown.lines(yaml);
 		WorkflowVersion saved;
 		try {
 			saved = definitions.upload(caller.get(), clientKey, workflow.strip(), file);
@@ -133,7 +132,7 @@ class WorkflowPageController {
 			RedirectAttributes next) {
 		WorkflowVersion published;
 		try {
-			published = definitions.publish(caller.get(), clientKey, workflow, version, warningsReason);
+			published = definitions.publish(caller.get(), clientKey, workflow, version, Shown.lines(warningsReason));
 		}
 		catch (RequestRefusedException ex) {
 			refuse(ex, model, response);

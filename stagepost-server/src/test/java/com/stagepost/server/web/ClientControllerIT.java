@@ -3,12 +3,15 @@ package com.stagepost.server.web;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import com.stagepost.api.ErrorCode;
 import com.stagepost.api.event.Topics;
 import com.stagepost.core.client.ClientServiceRepository;
 import com.stagepost.server.ServerIT;
 import com.stagepost.server.outbox.TopicCreator;
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.NewTopic;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -72,6 +75,22 @@ class ClientControllerIT extends ServerIT {
 		Map<String, Object> request = new HashMap<>(REFUNDS);
 		request.put(field, value);
 		return request;
+	}
+
+	/** More partitions would send later events of a running instance to another partition, out of order. */
+	@Test
+	void anExistingTopicKeepsItsPartitions() throws Exception {
+		String key = "kept-" + UUID.randomUUID().toString().substring(0, 8);
+		String topic = "workflow.events." + key;
+		try (AdminClient direct = AdminClient
+			.create(kafka.getConfigurationProperties())) {
+			direct.createTopics(List.of(new NewTopic(topic, 1, (short) 1)))
+				.all()
+				.get();
+			post(ADMIN, "/clients", Map.of("clientKey", key, "oauthClientId", key, "ownerRole", "OWNER")).ok();
+			assertThat(direct.describeTopics(List.of(topic)).allTopicNames().get().get(topic).partitions())
+				.hasSize(1);
+		}
 	}
 
 }

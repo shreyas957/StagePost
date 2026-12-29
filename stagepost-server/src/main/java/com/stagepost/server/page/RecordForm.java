@@ -49,8 +49,7 @@ record RecordForm(int visit, int revision, String action, String comment, Map<St
 
 	private static Object value(String name, FieldType type, String entered) {
 		if (type == FieldType.STRING) {
-			// Browsers send every line break as \r\n
-			return entered.isEmpty() ? null : entered.replace("\r\n", "\n");
+			return entered.isEmpty() ? null : Shown.lines(entered);
 		}
 		String text = entered.strip();
 		if (text.isEmpty()) {
@@ -78,7 +77,7 @@ record RecordForm(int visit, int revision, String action, String comment, Map<St
 			return number.compareTo(new BigDecimal(current.toString())) == 0;
 		}
 		if (value instanceof String text && current instanceof String before) {
-			return text.equals(before.replace("\r\n", "\n"));
+			return text.equals(Shown.lines(before));
 		}
 		return Objects.equals(value, current) || (value == null && "".equals(current));
 	}

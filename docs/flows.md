@@ -79,7 +79,7 @@ flowchart TD
     f -- false --> h[CLOSED]
 ```
 
-A draft with a loop made only of choices is refused, so this always stops. The engine still gives up after 100 steps, as a second guard.
+A draft with a loop made only of choices is refused, so this always stops. The engine still gives up when a move takes more steps than the workflow has states, as a second guard.
 
 ### Worked example: a loan of 620,000
 
@@ -161,7 +161,7 @@ Task 4.2. Every second, on every running server:
 2. Read up to 100 events with the "next events" query, which gives only the oldest event of each instance.
 3. Send them and wait for Kafka's answers.
 4. For each success set `sent_at`. For a `DELIVER`, also set `delivery_sent_at` on the instance, if it is still `DELIVERING` with the same attempt.
-5. If one failed, skip its topic for the rest of this run, so one broken topic does not hold up other teams.
+5. If one failed, skip its topic for the rest of this run, so one broken topic does not hold up other teams. An event that is larger than Kafka allows is logged and skipped alone.
 6. Commit. If there was a full batch, go again at once.
 
 The lock belongs to the transaction, so it is freed even if the server crashes. A crash between steps 3 and 6 sends the same events again, which the SDK ignores.

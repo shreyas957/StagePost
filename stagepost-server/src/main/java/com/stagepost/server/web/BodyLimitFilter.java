@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 /**
  * Stops reading an API request that is much larger than any allowed record, before it fills the memory.
@@ -33,7 +34,8 @@ class BodyLimitFilter extends OncePerRequestFilter {
 
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		return !request.getRequestURI().startsWith(request.getContextPath() + "/api/");
+		// Decoded, because /%61pi/ is the same address
+		return !UrlPathHelper.defaultInstance.getPathWithinApplication(request).startsWith("/api/");
 	}
 
 	@Override

@@ -137,11 +137,11 @@ public class StartService {
 		if (request.data() == null) {
 			throw new RequestRefusedException(ErrorCode.BAD_REQUEST, "data is missing");
 		}
-		check.size(request.data(), "data");
 		check.values(request.data());
+		check.size(request.data(), "data");
 		if (request.previousData() != null) {
-			check.size(request.previousData(), "previousData");
 			check.values(request.previousData());
+			check.size(request.previousData(), "previousData");
 		}
 		if (request.baseVersion() != null) {
 			requireLength("baseVersion", request.baseVersion(), 200);

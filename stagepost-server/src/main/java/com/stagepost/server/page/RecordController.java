@@ -73,7 +73,7 @@ class RecordController {
 				fields.put(name.substring(FIELD.length()), value);
 			}
 		});
-		RecordForm form = new RecordForm(visit, revision, action, comment, fields);
+		RecordForm form = new RecordForm(visit, revision, action, Shown.lines(comment), fields);
 		return change(id, form, () -> act(id, form), model, response, next);
 	}
 

@@ -99,7 +99,7 @@ Made by Claude on 2026-12-29, because Shreyas asked for V1 to be completed. Each
 **Requests**
 
 - A request without a needed part, such as `visit`, gets `BAD_REQUEST`. A client key that is already registered gets `INVALID_DATA`.
-- Numbers with more than 1000 digits, the character `\0` and broken Unicode get `INVALID_DATA`, because PostgreSQL or a calculation could fail on them.
+- Numbers with more than 1000 digits when written out in full, the character `\0` and broken Unicode get `INVALID_DATA`, because PostgreSQL or a calculation could fail on them.
 - `pageUrl` must have exactly the registered host, including a port.
 - A repeated start answers with the instance as it is now, not as it was then.
 - Lists end after 200 records. There is no paging.

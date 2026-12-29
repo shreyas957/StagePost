@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Map;
 
+import tools.jackson.core.StreamWriteFeature;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectWriter;
 import tools.jackson.databind.SerializationFeature;
@@ -31,9 +32,12 @@ public class Json {
 
 	private final ObjectWriter sorted;
 
+	private final ObjectWriter writtenOut;
+
 	public Json(JsonMapper mapper) {
 		this.mapper = mapper;
 		this.sorted = mapper.writer(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
+		this.writtenOut = mapper.writer().with(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN);
 	}
 
 	/** Returns null for null. */
@@ -50,8 +54,9 @@ public class Json {
 		return mapper.readValue(json, type);
 	}
 
+	/** With numbers written out in full, as PostgreSQL stores and returns them. */
 	public int sizeInBytes(Object value) {
-		return mapper.writeValueAsBytes(value).length;
+		return writtenOut.writeValueAsBytes(value).length;
 	}
 
 	/** SHA-256 of the JSON. Two maps with the same content in another order have the same hash. */

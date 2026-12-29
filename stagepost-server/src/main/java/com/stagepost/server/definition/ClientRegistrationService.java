@@ -9,6 +9,7 @@ import com.stagepost.server.error.RequestRefusedException;
 import com.stagepost.server.outbox.TopicCreator;
 import com.stagepost.server.security.AccessRules;
 import com.stagepost.server.security.Caller;
+import com.stagepost.server.sql.Texts;
 
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -62,7 +63,7 @@ public class ClientRegistrationService {
 	}
 
 	private static boolean isText(String value) {
-		return StringUtils.hasText(value) && value.length() <= 200 && value.indexOf('\0') < 0;
+		return StringUtils.hasText(value) && value.length() <= 200 && Texts.canBeStored(value);
 	}
 
 	private static void check(boolean valid, String detail) {

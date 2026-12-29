@@ -21,10 +21,12 @@ import com.stagepost.server.security.Caller;
 import com.stagepost.server.security.CallerType;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Answers what a caller may see: one instance, its history, and the lists.
+ * Answers what a caller may see: one instance, its history, and the lists. Each answer shows one moment,
+ * although it needs several queries. Otherwise a person could get old data with the number of a new visit.
  *
  * <p>Created: 2026-12-29
  *
@@ -32,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 0.0.1
  */
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class InstanceQueryService {
 
 	/** Longest list. There are no pages in v1. */

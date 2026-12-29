@@ -6,7 +6,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Times as text for a page.
+ * Times and line breaks as text for a page.
  *
  * <p>Created: 2026-12-29
  *
@@ -19,6 +19,11 @@ final class Shown {
 		.withZone(ZoneOffset.UTC);
 
 	private Shown() {
+	}
+
+	/** Browsers send every line break as \r\n, whatever it was before. */
+	static String lines(String text) {
+		return (text != null) ? text.replace("\r\n", "\n").replace('\r', '\n') : null;
 	}
 
 	static String time(Instant time) {

@@ -15,6 +15,7 @@ import java.util.concurrent.TimeoutException;
 import com.stagepost.core.instance.InstanceRepository;
 import com.stagepost.core.outbox.OutboxEvent;
 import com.stagepost.core.outbox.OutboxRepository;
+import org.apache.kafka.common.errors.RecordTooLargeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,7 +44,7 @@ public class OutboxPublisher {
 	/** Longer than Kafka's own limit for one message, delivery.timeout.ms. */
 	private static final Duration ANSWER_TIMEOUT = Duration.ofSeconds(15);
 
-	/** When Kafka is down, each topic costs a wait. After this long the rest is left for the next run. */
+	/** When Kafka is down, each topic costs a wait. After this long the rest is left for the next batch. */
 	private static final Duration LONGEST_BATCH = Duration.ofSeconds(20);
 
 	private final OutboxRepository outbox;
@@ -79,6 +80,7 @@ public class OutboxPublisher {
 			return false;
 		}
 		Instant start = Instant.now();
+		int failedBefore = failedTopics.size();
 		List<OutboxEvent> events = outbox.findNext(failedTopics, BATCH);
 		Map<OutboxEvent, Future<?>> sending = new LinkedHashMap<>();
 		boolean tookTooLong = false;
@@ -92,7 +94,14 @@ public class OutboxPublisher {
 					sending.put(event, kafka.send(event.topic(), event.instanceId().toString(), event.payload()));
 				}
 				catch (KafkaException ex) {
-					failedTopics.add(event.topic());
+					if (ex.getCause() instanceof RecordTooLargeException) {
+						// Trying again cannot help, and the other events of this topic must not wait for it
+						log.error("Event {} of instance {} is larger than Kafka allows and cannot be sent", event.eventId(),
+								event.instanceId());
+					}
+					else {
+						failedTopics.add(event.topic());
+					}
 				}
 			}
 		}
@@ -108,7 +117,9 @@ public class OutboxPublisher {
 				failedTopics.add(event.topic());
 			}
 		});
-		return events.size() == BATCH && !tookTooLong;
+		// After a batch that was cut short, the next one skips the topics that took so long
+		boolean mayBeMore = events.size() == BATCH || tookTooLong;
+		return mayBeMore && (!sending.isEmpty() || failedTopics.size() > failedBefore);
 	}
 
 	private static boolean arrived(Future<?> answer) {

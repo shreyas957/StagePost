@@ -2,7 +2,6 @@ package com.stagepost.server.instance;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeSet;
 import java.util.UUID;
 
@@ -18,6 +17,7 @@ import com.stagepost.core.instance.StateAction;
 import com.stagepost.core.instance.StateVisit;
 import com.stagepost.core.instance.WorkflowInstance;
 import com.stagepost.engine.WorkflowEngine;
+import com.stagepost.engine.move.Fields;
 import com.stagepost.engine.move.MoveOutcome;
 import com.stagepost.server.audit.AuditActor;
 import com.stagepost.server.audit.AuditDetails;
@@ -146,7 +146,7 @@ public class MoveService {
 
 	private static List<String> changedFields(Map<String, Object> before, Map<String, Object> after) {
 		return new TreeSet<>(after.keySet()).stream()
-			.filter(name -> !Objects.equals(before.get(name), after.get(name)))
+			.filter(name -> !Fields.same(before.get(name), after.get(name)))
 			.toList();
 	}
 

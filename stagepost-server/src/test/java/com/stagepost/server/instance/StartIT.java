@@ -1,6 +1,8 @@
 package com.stagepost.server.instance;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -203,6 +205,45 @@ class StartIT extends ServerIT {
 			var two = threads.submit(second);
 			return List.of(one.get(), two.get());
 		}
+	}
+
+	/** PostgreSQL gives 1e1000 back with all its digits, and those must still be readable. */
+	@ParameterizedTest
+	@ValueSource(strings = { "1e1000", "1e999", "-1e999", "1.5e-999", "123.4e-1000", "1e-1000", "1e-999", "-1.2e998" })
+	void aHugeNumberIsRefusedOrStaysReadable(String number) {
+		String body = """
+				{ "workflow": "loan-application", "recordKey": "HUGE", "starterId": "officer-a",
+				  "data": { "amount": 1, "country": "SG", "huge": %s } }
+				""".formatted(number);
+		Answer answer = send(HttpMethod.POST, "@" + client, "/instances", MediaType.APPLICATION_JSON, body,
+				Map.of("Idempotency-Key", "huge"));
+		if (answer.status() == 201) {
+			assertThat(get("officer-a", "/instances/" + answer.instanceId()).status()).isEqualTo(200);
+			act("ben:LOAN_OFFICER", answer.instanceId(), 1, "decline", Map.of(), "No").ok();
+		}
+		else {
+			answer.refused(ErrorCode.INVALID_DATA);
+		}
+	}
+
+	/** A short number can be long when it is stored and sent. */
+	@Test
+	void theLimitCountsNumbersWrittenOut() {
+		Map<String, Object> data = new HashMap<>(Map.of("amount", 1, "country", "SG", "numbers",
+				Collections.nCopies(1200, new BigDecimal("1e900"))));
+		start(client, startRequest("loan-application", "MANY", data)).refused(ErrorCode.DATA_TOO_LARGE);
+	}
+
+	/** The first letter of "api" written in another way gives the same address. */
+	@Test
+	void theSizeLimitCannotBeAvoidedWithAnotherSpellingOfTheAddress() {
+		String body = "{\"workflow\":\"" + "x".repeat(2_000_000) + "\"}";
+		assertThat(mvc.post()
+			.uri(URI.create("/%61pi/v1/instances"))
+			.header("X-Dev-Client", client)
+			.header("Idempotency-Key", "k")
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(body)).hasStatus(413);
 	}
 
 }

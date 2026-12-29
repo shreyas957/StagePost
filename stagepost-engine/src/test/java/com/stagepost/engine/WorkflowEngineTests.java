@@ -420,4 +420,28 @@ class WorkflowEngineTests {
 
 	}
 
+	/** The checker accepts this, because the choices do not loop. */
+	@Test
+	void passesThroughManyChoices() {
+		StringBuilder file = new StringBuilder("""
+				workflow: sample
+				recordType: thing
+				start: c1
+				fields: { amount: { type: number } }
+				states:
+				""");
+		for (int i = 1; i <= 150; i++) {
+			file.append("  c%d: { type: CHOICE, choose: [ { when: \"record.amount < 0\", to: done } ], otherwise: %s }\n"
+				.formatted(i, (i < 150) ? "c" + (i + 1) : "done"));
+		}
+		file.append("  done: { type: END, deliver: false }\n");
+
+		MoveOutcome outcome = new WorkflowEngine().start(
+				new WorkflowReader().read(file.toString()), Map.of("amount", 1), null,
+				new Starter("user-1", ActorType.PERSON));
+
+		assertEquals("done", outcome.state());
+		assertEquals(151, outcome.visit());
+	}
+
 }

@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.stagepost.engine.move.Fields;
 import com.stagepost.engine.move.Starter;
@@ -30,6 +31,12 @@ import org.apache.commons.jexl3.introspection.JexlPermissions;
 public class ConditionEvaluator {
 
 	static final int MAX_LENGTH = 500;
+
+	/** Text between quotes, with escaped quotes inside. */
+	private static final Pattern TEXT = Pattern.compile("'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"", Pattern.DOTALL);
+
+	/** A number, not a name such as {@code size1e100}. */
+	private static final Pattern HUGE_NUMBER = Pattern.compile("(?<![\\p{L}\\p{N}_])[0-9][0-9.]*[eE][+-]?[0-9]{3}");
 
 	private static final Set<String> STARTER_PROPERTIES = Set.of("id", "type");
 
@@ -61,7 +68,7 @@ public class ConditionEvaluator {
 		Map<String, Map<String, Object>> data = Map.of("record", copy(record), "previous",
 				copy(previous == null ? Map.of() : previous), "starter", starterData(starter));
 		for (List<String> name : names(expression)) {
-			if (data.get(name.get(0)).get(name.get(1)) == null) {
+			if (!Fields.hasValue(data.get(name.get(0)).get(name.get(1)))) {
 				throw new ConditionException(String.join(".", name) + " has no value");
 			}
 		}
@@ -99,6 +106,7 @@ public class ConditionEvaluator {
 			throw new ConditionException("the condition is longer than " + MAX_LENGTH + " characters");
 		}
 		refuseOtherSyntax(condition);
+		refuseHugeNumbers(condition);
 		try {
 			return jexl.createExpression(condition);
 		}
@@ -128,6 +136,16 @@ public class ConditionEvaluator {
 					|| c == '/' && (next == '/' || next == '*') || c == '~' && next == '/') {
 				throw new ConditionException("the condition uses '" + c + "' in a way that is not allowed");
 			}
+		}
+	}
+
+	/**
+	 * For an error message, JEXL writes a number such as 1e999999999 out in full, which can use up the memory
+	 * of the whole service.
+	 */
+	private static void refuseHugeNumbers(String condition) {
+		if (HUGE_NUMBER.matcher(TEXT.matcher(condition).replaceAll("''")).find()) {
+			throw new ConditionException("the condition has a number with more than two digits after 'e'");
 		}
 	}
 

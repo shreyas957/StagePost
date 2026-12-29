@@ -2,24 +2,38 @@ package com.stagepost.server.outbox;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import com.stagepost.api.event.Topics;
+import com.stagepost.core.outbox.OutboxEvent;
+import com.stagepost.core.outbox.OutboxRepository;
 import com.stagepost.server.ServerIT;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.ConsumerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 /**
  * Sending events to a real Kafka.
@@ -36,6 +50,9 @@ class OutboxPublisherIT extends ServerIT {
 
 	@Autowired
 	private ConsumerFactory<Object, Object> consumers;
+
+	@Autowired
+	private TransactionTemplate transaction;
 
 	@Test
 	void twoPublishersSendEachEventOnceAndInOrder() throws Exception {
@@ -93,6 +110,50 @@ class OutboxPublisherIT extends ServerIT {
 			consumer.poll(Duration.ofSeconds(1)).forEach(messages::add);
 		}
 		return messages;
+	}
+
+	/** Kafka refuses it every time. Without care, everything after it would wait for ever. */
+	@Test
+	void anEventThatKafkaNeverAcceptsDoesNotHoldUpOthers() {
+		String client = newClient("beneficiary-change");
+		UUID large = startBeneficiary(client);
+		act("carl:PAYMENTS_CHECKER", large, 1, "approve").ok();
+		owner().sql("update outbox set payload = jsonb_build_object('x', repeat('x', 2000000)) where instance_id = :id")
+			.param("id", large)
+			.update();
+		UUID next = startBeneficiary(client);
+		act("carl:PAYMENTS_CHECKER", next, 1, "approve").ok();
+
+		publisher.publish();
+
+		assertThat(read(client, 1)).extracting(ConsumerRecord::key).containsExactly(next.toString());
+		owner().sql("update outbox set sent_at = now() where instance_id = :id").param("id", large).update();
+	}
+
+	/** Each topic that does not answer costs a wait, so a few of them use up the time of one batch. */
+	@Test
+	void slowTopicsDoNotKeepOthersWaitingForEver() {
+		List<OutboxEvent> waiting = new ArrayList<>();
+		for (String topic : List.of("slow-1", "slow-2", "slow-3", "fast")) {
+			waiting.add(new OutboxEvent((long) waiting.size(), UUID.randomUUID(), UUID.randomUUID(), topic, null, "{}", null,
+					null));
+		}
+		OutboxRepository outbox = mock();
+		given(outbox.tryLock()).willReturn(true);
+		given(outbox.findNext(any(), anyInt())).willAnswer(call -> {
+			Collection<String> skipped = call.getArgument(0);
+			return waiting.stream().filter(event -> !skipped.contains(event.topic())).toList();
+		});
+		KafkaTemplate<String, String> kafka = mock();
+		given(kafka.send(startsWith("slow"), any(), any())).willAnswer(call -> {
+			Thread.sleep(7000);
+			throw new KafkaException("no answer");
+		});
+		given(kafka.send(eq("fast"), any(), any())).willReturn(CompletableFuture.completedFuture(null));
+
+		new OutboxPublisher(outbox, mock(), kafka, transaction).publish();
+
+		verify(outbox).markSent(eq(3L), any());
 	}
 
 }

@@ -36,9 +36,6 @@ import com.stagepost.engine.move.Starter;
  */
 public class WorkflowEngine {
 
-	/** A second guard; the checker already refuses choices that loop. */
-	private static final int MAX_STEPS = 100;
-
 	private final Map<StateType, StateHandler> handlers = new EnumMap<>(StateType.class);
 
 	public WorkflowEngine() {
@@ -114,7 +111,9 @@ public class WorkflowEngine {
 		Map<String, Object> data = newData == null ? instance.data() : newData;
 		List<EnteredVisit> entered = new ArrayList<>();
 		String next = first;
-		while (entered.size() < MAX_STEPS) {
+		// A second guard. The checker refuses choices that loop, so no state can come twice in one move
+		int maxSteps = definition.states().size();
+		while (entered.size() < maxSteps) {
 			StateDefinition state = definition.state(next);
 			int visit = instance.visit() + entered.size() + 1;
 			entered.add(new EnteredVisit(visit, state.name()));
@@ -126,7 +125,7 @@ public class WorkflowEngine {
 						state.deliver());
 			}
 		}
-		throw new IllegalStateException("Workflow " + definition.workflow() + " did not stop after " + MAX_STEPS + " steps");
+		throw new IllegalStateException("Workflow " + definition.workflow() + " did not stop after " + maxSteps + " steps");
 	}
 
 }

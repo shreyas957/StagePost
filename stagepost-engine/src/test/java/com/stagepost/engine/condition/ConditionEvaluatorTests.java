@@ -41,7 +41,8 @@ class ConditionEvaluatorTests {
 			"record.urgent", "record.urgent && record.level >= 5", "record.neededBy > '2026-09-30'",
 			"size(record.country) == 2", "!empty(record.country)", "record.size == 3", "previous.level < record.level",
 			"starter.id == 'user-1'", "starter.type == 'PERSON'", "record.country != 'what?; `x` // \\'y'",
-			"record.huge > record.amount" })
+			"record.huge > record.amount",
+			"record.amount < 1e6", "record.country != '1e999'" })
 	void isTrue(String condition) {
 		assertTrue(test(condition));
 	}
@@ -101,7 +102,7 @@ class ConditionEvaluatorTests {
 			"1 / record.huge < 1", "record.huge * record.huge > 1", "record.huge - 1 == record.huge", "-record.huge < 1",
 			"record.huge == 1", "record.huge == 'a'", "record.huge =~ [1, 2]", "record.huge == true",
 			"size(record.huge) == 1", "empty(record.huge)", "record.huge > 1.5", "1e999999999B % 7B > 0",
-			"record.country + record.huge == 'x'" })
+			"record.country + record.huge == 'x'", "++ 1e999999999B .null", "++ 1.5E+999999999 .null" })
 	void hugeNumberDoesNotBlockTheService(String condition) {
 		assertTimeoutPreemptively(Duration.ofSeconds(2), () -> {
 			try {
@@ -125,6 +126,19 @@ class ConditionEvaluatorTests {
 
 	private boolean test(String condition) {
 		return conditions.test(condition, record, Map.of("level", 4), new Starter("user-1", ActorType.PERSON));
+	}
+
+	/** Blank text counts as missing everywhere, so also here. */
+	@ParameterizedTest
+	@ValueSource(strings = { "record.note != 'x'", "previous.note == ' '" })
+	void refusesBlankText(String condition) {
+		record.put("note", " ");
+
+		String message = assertThrows(ConditionException.class,
+				() -> conditions.test(condition, record, record, new Starter("user-1", ActorType.PERSON)))
+			.getMessage();
+
+		assertTrue(message.endsWith("has no value"), message);
 	}
 
 }

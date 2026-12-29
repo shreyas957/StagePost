@@ -142,6 +142,8 @@ All refusals from the base doc, plus these, which it does not list but which wou
 - `role: STARTER` together with `notBy: [STARTER]`, or with `people` above 1, because nobody could finish it
 - `people` below 1
 - the `workflow` name in the file differs from the one in the address
+- the `workflow` name cannot be part of an address: over 200 characters, a space at either end, `/`, `\`, `;` or `%`
+- `recordType` is over 200 characters, or a name has a character that PostgreSQL cannot store
 
 How the two warnings are worked out:
 
@@ -182,7 +184,8 @@ JexlEngine engine = new JexlBuilder()
 
 - `String` and `BigDecimal` are not needed in the allowlist. Comparing and calculating still work.
 - `ConditionArithmetic` overrides `contains` so that `=~` accepts only a list and compares each item with JEXL's own `equals`. That blocks regular expressions and makes `5 =~ [1, 2, 5]` true.
-- Before running, read the expression's variables (`getVariables`) and refuse if any has no value. This looks at the whole expression, so in `a || b` both fields need a value even when `a` alone would decide.
+- Refuse numbers with more than two digits after `e`, such as `1e999999999`. JEXL writes them out in full for an error message, which took 28 seconds and a gigabyte.
+- Before running, read the expression's variables (`getVariables`) and refuse if any has no value. Blank text counts as no value. This looks at the whole expression, so in `a || b` both fields need a value even when `a` alone would decide.
 - Numbers are given to JEXL as `BigDecimal`, so amounts stay exact and `record.level / 2` is 2.5 for 5.
 - JEXL has no switch for some syntax, so `ConditionEvaluator` refuses it before parsing: `? :`, `??`, text templates, comments, and regular expressions. `ConditionArithmetic` refuses ranges and operators on bits or text parts.
 - `&&`, `||` and `!` accept only real true or false values. JEXL would otherwise turn text and numbers into one.
@@ -320,7 +323,7 @@ If more people are still needed, `state` and `visit` are unchanged.
 
 Error answers name fields but never show their values.
 
-The 256 KB limit is measured on the UTF-8 JSON of `data`, and separately on `previousData`. It is checked again after an action changes data.
+The 256 KB limit is measured on the UTF-8 JSON of `data` with numbers written out in full, and separately on `previousData`. A number can have at most 1000 digits written out, because JSON readers stop there. It is checked again after an action changes data.
 
 ## Kafka
 

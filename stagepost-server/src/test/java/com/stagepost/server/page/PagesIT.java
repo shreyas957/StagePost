@@ -1,5 +1,6 @@
 package com.stagepost.server.page;
 
+import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -327,9 +328,30 @@ class PagesIT extends ServerIT {
 			return new Page(result.getResponse().getStatus(), result.getResponse().getContentAsString(),
 					result.getResponse().getRedirectedUrl());
 		}
-		catch (java.io.UnsupportedEncodingException ex) {
+		catch (UnsupportedEncodingException ex) {
 			throw new IllegalStateException(ex);
 		}
+	}
+
+	/** The browser counts a line break as one character but sends two. */
+	@Test
+	void aCommentOf2000CharactersMayHaveLineBreaks() {
+		UUID id = startLoan(newClient("loan-application"), 1000);
+		String comment = "123456789\n".repeat(200);
+		assertThat(act(BEN, "/records/" + id, "ask", Map.of(), comment.replace("\n", "\r\n")).status()).isEqualTo(302);
+		assertThat(jdbc.sql("select comment from state_action where instance_id = :id")
+			.param("id", id)
+			.query(String.class)
+			.single()).isEqualTo(comment);
+	}
+
+	@Test
+	void aFieldThatNobodyTouchedStaysAsItWas() {
+		UUID id = start(newClient("purchase-request"), startRequest("purchase-request", "P-1",
+				Map.of("amount", 1200, "supplier", "ACME\rStreet 1", "neededBy", "2027-01-31"))).ok().instanceId();
+		act(RITA, "/records/" + id, "ask", Map.of(), "Why?");
+		act("officer-a", "/records/" + id, "resubmit", Map.of("supplier", "ACME\r\nStreet 1"), "");
+		assertThat(get("officer-a", "/instances/" + id).body().path("revision").asInt()).isEqualTo(1);
 	}
 
 }

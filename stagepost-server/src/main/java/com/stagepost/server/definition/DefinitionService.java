@@ -19,6 +19,7 @@ import com.stagepost.engine.reader.WorkflowReader;
 import com.stagepost.server.error.RequestRefusedException;
 import com.stagepost.server.security.AccessRules;
 import com.stagepost.server.security.Caller;
+import com.stagepost.server.sql.Texts;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,8 +95,8 @@ public class DefinitionService {
 			throw new RequestRefusedException(ErrorCode.WARNINGS_NOT_ACCEPTED,
 					"This version has warnings. Publish it with a reason", Map.of("problems", problems(warnings)));
 		}
-		if (reason != null && (reason.length() > 2000 || reason.indexOf('\0') >= 0)) {
-			throw new RequestRefusedException(ErrorCode.INVALID_DATA, "The reason can have at most 2000 characters");
+		if (reason != null && (reason.length() > 2000 || !Texts.canBeStored(reason))) {
+			throw new RequestRefusedException(ErrorCode.INVALID_DATA, "The reason can have at most 2000 characters, and only ones that can be stored");
 		}
 		versions.retirePublished(client.id(), workflowKey);
 		versions.publish(version.id(), caller.id(), warnings, warnings.isEmpty() ? null : reason);

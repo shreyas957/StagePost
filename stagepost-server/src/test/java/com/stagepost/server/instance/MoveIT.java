@@ -1,5 +1,6 @@
 package com.stagepost.server.instance;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -221,6 +222,20 @@ class MoveIT extends ServerIT {
 		rows.put("workflow_instance", jdbc.sql("select t::text from workflow_instance t where id = :id")
 			.param("id", id).query(String.class).list());
 		return rows.toString();
+	}
+
+	@Test
+	void theAuditLogNamesOnlyFieldsThatReallyChanged() {
+		String shop = newClient("purchase-request");
+		UUID id = start(shop, startRequest("purchase-request", "P-1",
+				Map.of("amount", 900, "supplier", "ACME", "neededBy", "2027-01-31"))).ok().instanceId();
+		act("rita:REVIEWER", id, 1, "ask", Map.of(), "Which one?").ok();
+		act("officer-a", id, 2, "resubmit",
+				Map.of("amount", new BigDecimal("900.00"), "supplier", "Other"), null).ok();
+		assertThat(jdbc.sql("select details from audit_log where instance_id = :id and event = 'ACTED' order by seq desc limit 1")
+			.param("id", id)
+			.query(String.class)
+			.single()).contains("\"changed\":[\"supplier\"]");
 	}
 
 }

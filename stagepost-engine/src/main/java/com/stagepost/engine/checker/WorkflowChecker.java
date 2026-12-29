@@ -39,6 +39,8 @@ public class WorkflowChecker {
 
 	private static final Starter SAMPLE_STARTER = new Starter("sample", ActorType.PERSON);
 
+	private static final int MAX_NAME = 200;
+
 	private final ConditionEvaluator conditions = new ConditionEvaluator();
 
 	/** @param expectedName the workflow name the draft is uploaded under */
@@ -48,6 +50,7 @@ public class WorkflowChecker {
 			refusals.add(new WorkflowProblem(definition.workflowLine(),
 					"the file is for '" + definition.workflow() + "', not for '" + expectedName + "'"));
 		}
+		checkNames(definition, refusals);
 		for (StateDefinition state : definition.states().values()) {
 			checkState(definition, state, refusals);
 		}
@@ -57,6 +60,35 @@ public class WorkflowChecker {
 		}
 		refusals.sort(Comparator.comparingInt(WorkflowProblem::line));
 		return new CheckResult(refusals, refusals.isEmpty() ? warnings(definition) : List.of());
+	}
+
+	/** The workflow's name is part of addresses, and both names are part of a database index. */
+	private static void checkNames(WorkflowDefinition definition, List<WorkflowProblem> refusals) {
+		String name = definition.workflow();
+		if (name.length() > MAX_NAME || !name.equals(name.strip()) || name.equals(".") || name.equals("..")
+				|| name.chars().anyMatch(c -> "/\\;%".indexOf(c) >= 0 || Character.isISOControl(c)) || !canBeStored(name)) {
+			refusals.add(new WorkflowProblem(definition.workflowLine(), "workflow: the name can have at most " + MAX_NAME
+					+ " characters, no spaces around it, and none of / \\ ; %"));
+		}
+		if (definition.recordType().length() > MAX_NAME || !canBeStored(definition.recordType())) {
+			refusals.add(new WorkflowProblem(definition.workflowLine(),
+					"recordType: can have at most " + MAX_NAME + " characters, and only ones that can be stored"));
+		}
+		for (StateDefinition state : definition.states().values()) {
+			if (!canBeStored(state.name())) {
+				refusals.add(new WorkflowProblem(state.line(), "a state name has a character that cannot be stored"));
+			}
+			for (ActionDefinition action : state.actions().values()) {
+				if (!canBeStored(action.name())) {
+					refusals.add(new WorkflowProblem(action.line(), "an action name has a character that cannot be stored"));
+				}
+			}
+		}
+	}
+
+	/** PostgreSQL refuses the character 0 and halves of surrogate pairs. */
+	private static boolean canBeStored(String text) {
+		return text.codePoints().noneMatch(c -> c == 0 || c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE);
 	}
 
 	private void checkState(WorkflowDefinition definition, StateDefinition state, List<WorkflowProblem> refusals) {
@@ -120,8 +152,10 @@ public class WorkflowChecker {
 			unknown.removeAll(definition.fields().keySet());
 			unknown.forEach(field -> checkField(definition, field, where + ", when", branch.line(), refusals));
 			if (unknown.isEmpty()) {
-				for (Map<String, Object> sample : samples(definition)) {
-					conditions.test(branch.when(), sample, sample, SAMPLE_STARTER);
+				List<Map<String, Object>> records = samples(definition, 0);
+				List<Map<String, Object>> previous = samples(definition, 1);
+				for (int i = 0; i < records.size(); i++) {
+					conditions.test(branch.when(), records.get(i), previous.get(i), SAMPLE_STARTER);
 				}
 			}
 		}
@@ -132,16 +166,19 @@ public class WorkflowChecker {
 
 	/**
 	 * Different values, so that a condition such as {@code a > 0 && b} is tried on both sides. The numbers are
-	 * unusual, so that a correct condition does not divide by zero by accident.
+	 * unusual and differ from field to field, so that a correct condition does not divide by zero by accident.
+	 *
+	 * @param set another number gives other numbers, for the data before the change
 	 */
-	private static List<Map<String, Object>> samples(WorkflowDefinition definition) {
+	private static List<Map<String, Object>> samples(WorkflowDefinition definition, int set) {
 		List<Map<String, Object>> samples = new ArrayList<>();
 		for (boolean flag : List.of(true, false)) {
 			for (String number : List.of("7919.37", "-0.0613")) {
 				Map<String, Object> sample = new LinkedHashMap<>();
+				BigDecimal base = new BigDecimal(number);
 				definition.fields().values().forEach(field -> sample.put(field.name(), switch (field.type()) {
 					case STRING -> "sample";
-					case NUMBER -> new BigDecimal(number);
+					case NUMBER -> base.multiply(new BigDecimal("0.37").multiply(BigDecimal.valueOf(2L * sample.size() + set)).add(BigDecimal.ONE));
 					case BOOLEAN -> flag;
 					case DATE -> "2026-12-29";
 				}));
