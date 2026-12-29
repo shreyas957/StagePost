@@ -49,45 +49,45 @@ Plain Java. No database, Spring or Kafka in this milestone.
   Finished when: there is one test per refusal, plus: 2 approvals needed, one decline ends it, a loop back needs fresh approvals, `notBy` works across several visits.
 - [x] **2.6 Check a draft.** `WorkflowChecker` with all refusals and both warnings. It comes after 2.3 because it tries conditions on sample data.
   Finished when: there is one broken file per refusal, refused for that reason only, and one file per warning. The two test files give no warnings.
-- [ ] **2.7 The loan example.** `loan-application.yaml` from the base doc as a second example file, with its tests. Left out for now by Shreyas; the worked example in 3.7 needs it.
+- [x] **2.7 The loan example.** `loan-application.yaml` from the base doc as a second example file, with its tests.
   Finished when: the loan file is read without refusals or warnings, and tests move a loan through `ask` and resubmit to the committee.
 
 **Milestone done when:** tests move a beneficiary change to `approved` and, with 2.7, a loan through `ask` and resubmit to the committee, all in memory.
 
 ## 3. Instances
 
-- [ ] **3.1 Tables.** `V1__schema.sql` from the [database design](database-design.md#schema).
+- [x] **3.1 Tables.** `V1__schema.sql` from the [database design](database-design.md#schema).
   Finished when: tests show each unique index refusing, and `stagepost_app` failing to update or delete audit rows.
 - [ ] **3.2 Records and repositories.** One record per table and the repository interfaces in `stagepost-core`, the SQL in `stagepost-server`.
   Finished when: every repository method has a test on real PostgreSQL. Amounts come back exactly as saved.
-- [ ] **3.3 Calling services.** `POST /api/v1/clients` for admins, `DefinitionCache`, and a loader in test code that stores the two example files as published until 7.1 exists.
+- [x] **3.3 Calling services.** `POST /api/v1/clients` for admins, `DefinitionCache`. The tests publish the example files through 7.1, so no separate loader was needed.
   Finished when: a client can be registered, a second one with the same key is refused, and a person who is not an admin is refused.
-- [ ] **3.4 Audit log and outbox rows.** `AuditWriter` with a check that walks a chain, `OutboxWriter`, and the `DELIVER` and `ENDED` event records in `stagepost-api`. Nothing is sent yet. Starting and moving write both, so this comes first.
+- [x] **3.4 Audit log and outbox rows.** `AuditWriter` with a check that walks a chain, `OutboxWriter`, and the `DELIVER` and `ENDED` event records in `stagepost-api`. Nothing is sent yet. Starting and moving write both, so this comes first.
   Finished when: changing one stored audit row by hand makes the check fail at that row.
-- [ ] **3.5 Start.** `StartService` and `POST /api/v1/instances`.
+- [x] **3.5 Start.** `StartService` and `POST /api/v1/instances`.
   Finished when: tests cover a missing field, a wrong type, over 256 KB, a wrong page link, a repeated key, the same key with other data, an open instance for the same record, and two starts at the same moment.
-- [ ] **3.6 Read one instance.** `AccessRules` and `GET /api/v1/instances/{id}` with the actions the caller can take.
+- [x] **3.6 Read one instance.** `AccessRules` and `GET /api/v1/instances/{id}` with the actions the caller can take.
   Finished when: each row of "Who may see what" has a test, and a person without a role gets `NOT_FOUND`.
-- [ ] **3.7 Take an action.** `MoveService` and `POST /api/v1/instances/{id}/actions`.
+- [x] **3.7 Take an action.** `MoveService` and `POST /api/v1/instances/{id}/actions`.
   Finished when: the [worked example](flows.md#worked-example-a-loan-of-620000) passes on the real database and ends with one unsent `DELIVER` row.
 - [ ] **3.8 Lists, history and cancel.** Inbox, history, `InstanceQueryService` for "my records", cancel.
   Finished when: the inbox hides records the person may not act on or already acted on. Only the starter can cancel, and only while running.
-- [ ] **3.9 Two people at once, and failures in the middle.**
+- [x] **3.9 Two people at once, and failures in the middle.**
   Finished when: of two people acting at the same moment, one moves the record and the other gets a clear answer. A failing condition leaves every table unchanged. Every error code used so far has a test.
 
 **Milestone done when:** different test users move a loan to `DELIVERING` through the REST API.
 
 ## 4. Delivery and SDK
 
-- [ ] **4.1 Topics.** Two topics per client, created at registration, and at startup for clients that have none yet.
+- [x] **4.1 Topics.** Two topics per client, created at registration, and at startup for clients that have none yet.
   Finished when: registering a client creates both, and starting again changes nothing.
-- [ ] **4.2 Send events.** `OutboxPublisher`, every second, one at a time by advisory lock.
+- [x] **4.2 Send events.** `OutboxPublisher`, every second, one at a time by advisory lock.
   Finished when: two publishers run together, and each event arrives once, in order per instance, on the right team's topic.
-- [ ] **4.3 Receive acknowledgements.** `AckListener` and `DeliveryService`.
+- [x] **4.3 Receive acknowledgements.** `AckListener` and `DeliveryService`.
   Finished when: every cell of the [acknowledgement table](flows.md#6-acknowledgements-tasks-43-and-52) has a test, and an acknowledgement from another team's topic is ignored.
-- [ ] **4.4 SDK: start.** `Workflows.start`, the starter's ID, the idempotency key, and a place for the login header.
+- [x] **4.4 SDK: start.** `Workflows.start`, the starter's ID, the idempotency key, and a place for the login header.
   Finished when: a start that times out is repeated with the same key.
-- [ ] **4.5 SDK: receive.** `@OnDelivered`, `@OnEnded`, `workflow_inbox` with its shipped SQL file and startup check, acknowledgement after the commit.
+- [x] **4.5 SDK: receive.** `@OnDelivered`, `@OnEnded`, `workflow_inbox` with its shipped SQL file and startup check, acknowledgement after the commit.
   Finished when: the save and the `workflow_inbox` row commit or roll back together, and the same delivery sent twice is saved once.
 - [ ] **4.6 Server and SDK together.** A small lending application with its own database, in the server's tests. The server uses the SDK there as a test-only dependency, so the SDK still depends on `stagepost-api` alone.
 
@@ -95,11 +95,11 @@ Plain Java. No database, Spring or Kafka in this milestone.
 
 ## 5. Failures
 
-- [ ] **5.1 SDK: failed saves.** Save retries, `RecordChangedException`, `NO_HANDLER`, `BAD_DATA`.
+- [x] **5.1 SDK: failed saves.** Save retries, `RecordChangedException`, `NO_HANDLER`, `BAD_DATA`.
   Finished when: a method that fails twice and then works gives `SAVED`, one that always fails gives `FAILED` after 4 tries, and a changed record gives `CONFLICT` without a retry.
-- [ ] **5.2 No acknowledgement.** `AckTimeoutJob` and late acknowledgements.
+- [x] **5.2 No acknowledgement.** `AckTimeoutJob` and late acknowledgements.
   Finished when: with a short limit in tests, `NO_ACK` and then a late `SAVED` gives `DELIVERED`. While Kafka is down, no timeout happens.
-- [ ] **5.3 Retry and close.**
+- [x] **5.3 Retry and close.**
   Finished when: the starter and the admin are refused, `NO_ACK` cannot be closed, and closing sends `ENDED`.
 - [ ] **5.4 Break things on purpose.** Kafka stopped at the last approval, the application killed after its commit, the same delivery sent 10 times.
   Finished when: there is exactly one saved row each time.
@@ -110,13 +110,13 @@ Plain Java. No database, Spring or Kafka in this milestone.
 
 This is where real login comes in: OpenID Connect for people, OAuth2 client credentials for calling services. Keycloak is only the provider for development. Any provider that issues standard signed tokens (JWT) should work by changing settings, so no code may be specific to Keycloak. Roles already exist in the provider; StagePost reads them from the token and never creates or changes them ([details](system-design.md#login-from-milestone-6)).
 
-- [ ] **6.1 Keycloak in Compose.** A development realm as an importable file: test people, roles, two calling services.
+- [x] **6.1 Keycloak in Compose.** A development realm as an importable file: test people, roles, two calling services.
   Finished when: `docker compose up` gives a working realm without clicking.
-- [ ] **6.2 Tokens on the API.** Bearer tokens on `/api/**`: signature, issuer, expiry, audience, and roles from the place named in the settings.
+- [x] **6.2 Tokens on the API.** Bearer tokens on `/api/**`: signature, issuer, expiry, audience, and roles from the place named in the settings.
   Finished when: a wrong signature, an expired token, a wrong audience and a wrong issuer all give 401, and roles are read correctly from a Keycloak token and from a token with a plain top-level `roles` list, by changing only settings.
 - [ ] **6.3 SDK login.** Client credentials, and the starter's ID (`sub`) from the current login.
   Finished when: the test lending application starts a workflow with real tokens.
-- [ ] **6.4 Browser login for pages,** with session and CSRF protection.
+- [x] **6.4 Browser login for pages,** with session and CSRF protection.
   Finished when: a person signs in and reaches a protected test page.
 - [ ] **6.5 Test the rules again with real tokens.**
   Finished when: the starter is refused in `document-check` when signed in through Keycloak.
@@ -125,13 +125,13 @@ This is where real login comes in: OpenID Connect for people, OAuth2 client cred
 
 ## 7. Publishing
 
-- [ ] **7.1 Upload and publish.** `DefinitionService` and both endpoints. Replaces the loader from 3.3.
+- [x] **7.1 Upload and publish.** `DefinitionService` and both endpoints. Replaces the loader from 3.3.
   Finished when: the uploader cannot publish, and all problems in a file come back in one answer.
-- [ ] **7.2 Warnings accepted with a reason.**
+- [x] **7.2 Warnings accepted with a reason.**
   Finished when: publishing without a reason is refused.
 - [ ] **7.3 Events for chosen states.** `notify: true` sends `STATE_ENTERED`; SDK `@OnState`.
   Finished when: the test lending application hears about `committee`.
-- [ ] **7.4 Running instances keep their version.**
+- [x] **7.4 Running instances keep their version.**
   Finished when: a loan started on version 1 finishes by version 1's rules after version 2 is published.
 
 **Milestone done when:** a third workflow goes live without a restart, and every "Any workflow" test in the base doc passes.

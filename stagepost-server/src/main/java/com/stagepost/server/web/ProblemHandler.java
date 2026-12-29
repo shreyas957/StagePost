@@ -1,15 +1,21 @@
 package com.stagepost.server.web;
 
+import java.util.Map;
+
 import com.stagepost.api.ErrorCode;
+import com.stagepost.engine.move.MoveRefusedException;
+import com.stagepost.server.error.RequestRefusedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -46,6 +52,35 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ResponseEntity<Object> handleRefused(RequestRefusedException ex, WebRequest request) {
+		return refuse(ex, ex.code(), ex.getMessage(), ex.properties(), request);
+	}
+
+	@ExceptionHandler
+	ResponseEntity<Object> handleRefusedByTheWorkflow(MoveRefusedException ex, WebRequest request) {
+		return refuse(ex, ErrorCode.valueOf(ex.reason().name()), ex.getMessage(),
+				ex.fields().isEmpty() ? Map.of() : Map.of("fields", ex.fields()), request);
+	}
+
+	private ResponseEntity<Object> refuse(Exception ex, ErrorCode code, String detail, Map<String, Object> properties,
+			WebRequest request) {
+		HttpStatus status = ErrorStatus.of(code);
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+		problem.setProperty("code", code);
+		properties.forEach(problem::setProperty);
+		return handleExceptionInternal(ex, problem, new HttpHeaders(), status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		if (NestedExceptionUtils.getMostSpecificCause(ex) instanceof BodyLimitFilter.BodyTooLargeException) {
+			return refuse(ex, ErrorCode.DATA_TOO_LARGE, "The request is too large", Map.of(), request);
+		}
+		return super.handleHttpMessageNotReadable(ex, headers, status, request);
+	}
+
+	@ExceptionHandler
 	ResponseEntity<Object> handleUnexpected(Exception ex, WebRequest request) {
 		HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Unexpected error");
@@ -73,7 +108,8 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers, HttpStatusCode status,
 			WebRequest request) {
-		if (body instanceof ProblemDetail problem) {
+		if (body instanceof ProblemDetail problem
+				&& (problem.getProperties() == null || !problem.getProperties().containsKey("code"))) {
 			problem.setProperty("code", codeFor(status));
 		}
 		return super.createResponseEntity(body, headers, status, request);
