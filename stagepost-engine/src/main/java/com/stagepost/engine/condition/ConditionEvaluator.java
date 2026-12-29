@@ -21,7 +21,7 @@ import org.apache.commons.jexl3.introspection.JexlPermissions;
 
 /**
  * Runs the conditions of {@code CHOICE} states. The only class that uses JEXL. Conditions come from many
- * teams, so everything that is not needed is switched off; see "Conditions" in docs/system-design.md.
+ * teams, so everything that is not needed is switched off; see "Conditions" in docs/architecture/engine.md.
  *
  * <p>Created: 2026-12-29
  *

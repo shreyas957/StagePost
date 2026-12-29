@@ -2,7 +2,7 @@
 
 The task list for StagePost, in build order. Take the first task without a mark. `[ ]` is not done, `[x]` is done. Mark a task only when everything after "Finished when" is true. A milestone is done when its last line is true.
 
-Code comes first, login later. Until milestone 6 the caller comes from test headers ([why this is safe](system-design.md#who-is-calling)).
+Code comes first, login later. Until milestone 6 the caller comes from test headers ([why this is safe](../architecture/login-and-access.md#who-is-calling)).
 
 The week numbers spread the base doc's rough estimate (20 weeks at 5 to 10 hours a week) over this order. Check them against the real pace after milestone 2.
 
@@ -41,11 +41,11 @@ Plain Java. No database, Spring or Kafka in this milestone.
 - [x] **2.1 The first example file.** `beneficiary-change.yaml` from the base doc, a simple maker-checker, as a test resource of `stagepost-engine`. Shreyas chose it as the test workflow for now; the loan file is task 2.7. What maker-checker does not use is tested with a small file, `purchase-request.yaml`.
 - [x] **2.2 Read a workflow file.** Definition records and `WorkflowReader` on SnakeYAML's node tree. It knows every setting from the start, also `notify`, `masked` and `oneAtATime`, which are used later.
   Finished when: both test files are read, and each of these is refused with its line number: repeated name, unknown setting, too large, alias. An action named `no` keeps its name.
-- [x] **2.3 Conditions.** `ConditionEvaluator` with the [tested settings](system-design.md#conditions) and `ConditionArithmetic`.
+- [x] **2.3 Conditions.** `ConditionEvaluator` with the [tested settings](../architecture/engine.md#conditions) and `ConditionArithmetic`.
   Finished when: every condition in the system design's problem table is refused or gives the right answer. Also refused: `getClass`, `new(...)`, assignment, loops, a result that is not true or false, 501 characters.
 - [x] **2.4 Move a record.** `WorkflowEngine`, the handlers for `TASK`, `CHOICE` and `END`, `MoveOutcome`. Starting also checks required fields and field types.
   Finished when: `check` plus `approve` leads to `approved` with `deliver: true`, and a `CHOICE` picks the right branch for a large and a small amount.
-- [x] **2.5 Rules of a task.** `role`, `notBy`, `edit`, `requires`, `comment` and `people`, in the [order of checks](system-design.md#rest-api).
+- [x] **2.5 Rules of a task.** `role`, `notBy`, `edit`, `requires`, `comment` and `people`, in the [order of checks](../workflows/who-may-act.md#the-order-of-the-checks).
   Finished when: there is one test per refusal, plus: 2 approvals needed, one decline ends it, a loop back needs fresh approvals, `notBy` works across several visits.
 - [x] **2.6 Check a draft.** `WorkflowChecker` with all refusals and both warnings. It comes after 2.3 because it tries conditions on sample data.
   Finished when: there is one broken file per refusal, refused for that reason only, and one file per warning. The two test files give no warnings.
@@ -56,7 +56,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
 
 ## 3. Instances
 
-- [x] **3.1 Tables.** `V1__schema.sql` from the [database design](database-design.md#schema).
+- [x] **3.1 Tables.** `V1__schema.sql` from the [database design](../architecture/database.md).
   Finished when: tests show each unique index refusing, and `stagepost_app` failing to update or delete audit rows.
 - [x] **3.2 Records and repositories.** One record per table and the repository interfaces in `stagepost-core`, the SQL in `stagepost-server`.
   Finished when: every repository method has a test on real PostgreSQL. Amounts come back exactly as saved.
@@ -69,7 +69,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
 - [x] **3.6 Read one instance.** `AccessRules` and `GET /api/v1/instances/{id}` with the actions the caller can take.
   Finished when: each row of "Who may see what" has a test, and a person without a role gets `NOT_FOUND`.
 - [x] **3.7 Take an action.** `MoveService` and `POST /api/v1/instances/{id}/actions`.
-  Finished when: the [worked example](flows.md#worked-example-a-loan-of-620000) passes on the real database and ends with one unsent `DELIVER` row.
+  Finished when: the [worked example](../architecture/starts-and-moves.md#example-a-loan-of-620000) passes on the real database and ends with one unsent `DELIVER` row.
 - [x] **3.8 Lists, history and cancel.** Inbox, history, `InstanceQueryService` for "my records", cancel.
   Finished when: the inbox hides records the person may not act on or already acted on. Only the starter can cancel, and only while running.
 - [x] **3.9 Two people at once, and failures in the middle.**
@@ -84,7 +84,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
 - [x] **4.2 Send events.** `OutboxPublisher`, every second, one at a time by advisory lock.
   Finished when: two publishers run together, and each event arrives once, in order per instance, on the right team's topic.
 - [x] **4.3 Receive acknowledgements.** `AckListener` and `DeliveryService`.
-  Finished when: every cell of the [acknowledgement table](flows.md#6-acknowledgements-tasks-43-and-52) has a test, and an acknowledgement from another team's topic is ignored.
+  Finished when: every cell of the [acknowledgement table](../architecture/delivery.md#acknowledgements) has a test, and an acknowledgement from another team's topic is ignored.
 - [x] **4.4 SDK: start.** `Workflows.start`, the starter's ID, the idempotency key, and a place for the login header.
   Finished when: a start that times out is repeated with the same key.
 - [x] **4.5 SDK: receive.** `@OnDelivered`, `@OnEnded`, `workflow_inbox` with its shipped SQL file and startup check, acknowledgement after the commit.
@@ -108,7 +108,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
 
 ## 6. Login
 
-This is where real login comes in: OpenID Connect for people, OAuth2 client credentials for calling services. Keycloak is only the provider for development. Any provider that issues standard signed tokens (JWT) should work by changing settings, so no code may be specific to Keycloak. Roles already exist in the provider; StagePost reads them from the token and never creates or changes them ([details](system-design.md#login-from-milestone-6)).
+This is where real login comes in: OpenID Connect for people, OAuth2 client credentials for calling services. Keycloak is only the provider for development. Any provider that issues standard signed tokens (JWT) should work by changing settings, so no code may be specific to Keycloak. Roles already exist in the provider; StagePost reads them from the token and never creates or changes them ([details](../architecture/login-and-access.md)).
 
 - [x] **6.1 Keycloak in Compose.** A development realm as an importable file: test people, roles, two calling services.
   Finished when: `docker compose up` gives a working realm without clicking.

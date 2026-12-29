@@ -10,7 +10,7 @@ Recommended: `string`, `number`, `boolean` and `date` (as `2026-12-29`), top-lev
 **Decided 2026-12-29:** as recommended.
 
 **2. Conditions without method calls and regular expressions?**
-The base doc's settings let a condition empty the record or use up the server's memory (tested, see [system-design.md](system-design.md#conditions)).
+The base doc's settings let a condition empty the record or use up the server's memory (tested, see [Engine](../architecture/engine.md#conditions)).
 Recommended: allow comparisons, `&&`, `||`, `!`, arithmetic, `size`, `empty` and lists only. Cost: `record.country.toUpperCase()` is not possible.
 **Decided 2026-12-29:** as recommended.
 

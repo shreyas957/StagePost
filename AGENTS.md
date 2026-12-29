@@ -4,7 +4,7 @@ Workflow service. A team defines a workflow in YAML; StagePost moves one record 
 
 Full spec: "Workflow service design doc.md" ("the doc" below), kept in the StagePost project files, not in this folder. Read only the section a task needs.
 
-Working docs in `docs/`, more exact than the doc; open only the one you need: `plan.md` (all tasks in build order, with done marks), `database-design.md` (tables, SQL), `system-design.md` (classes, API, Kafka, SDK), `flows.md` (step by step), `open-questions.md` (Shreyas's decisions on gaps in the doc; ask about new gaps, do not assume).
+Documentation in `docs/`, more exact than the doc; start at `docs/README.md` and open only the page you need: `reference/` (API, errors, events, limits), `operations/configuration.md` (settings), `architecture/` (classes, transactions, tables, delivery, SDK). When behaviour changes, change its page in the same commit; each fact has one place. Working files in `docs/project/`: `plan.md` (all tasks in build order, with done marks), `open-questions.md` (Shreyas's decisions on gaps in the doc; ask about new gaps, do not assume).
 
 ## Stack
 
@@ -24,7 +24,7 @@ Sample apps are not part of this project. Where the doc's module layout or sampl
 
 ## Working rules
 
-- Tasks live only in `docs/plan.md`. Read just the current milestone. Do the task Shreyas asks for, and mark it `[x]` there when its "Finished when" is true.
+- Tasks live only in `docs/project/plan.md`. Read just the current milestone. Do the task Shreyas asks for, and mark it `[x]` there when its "Finished when" is true.
 - Every new Java file starts its main type (or `package-info.java`) with Javadoc in this form. Never put record data or secrets in it. Do not change the author or date when editing later.
 
 ```java

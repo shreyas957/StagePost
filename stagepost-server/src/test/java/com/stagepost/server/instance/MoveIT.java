@@ -39,7 +39,7 @@ class MoveIT extends ServerIT {
 		client = newClient("loan-application");
 	}
 
-	/** The table under "Worked example" in docs/flows.md. */
+	/** The table under "Example" in docs/architecture/starts-and-moves.md. */
 	@Test
 	void aLoanOf620000() {
 		UUID id = startLoan(client, 620000);

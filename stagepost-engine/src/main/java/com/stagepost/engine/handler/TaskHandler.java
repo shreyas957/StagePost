@@ -32,7 +32,7 @@ public class TaskHandler implements StateHandler {
 		return StateType.TASK;
 	}
 
-	/** The order of these checks is part of the API; see "Order of checks" in docs/system-design.md. */
+	/** The order of these checks is part of the API; see "The order of the checks" in docs/workflows/who-may-act.md. */
 	@Override
 	public MoveResult handle(WorkflowDefinition definition, StateDefinition state, InstanceView instance,
 			ActionRequest request) {

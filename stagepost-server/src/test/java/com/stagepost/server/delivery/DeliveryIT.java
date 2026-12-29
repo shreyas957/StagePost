@@ -58,7 +58,7 @@ class DeliveryIT extends ServerIT {
 		assertThat(act(CARL, id, 1, "approve").ok().text("status")).isEqualTo("DELIVERING");
 	}
 
-	/** The table under "Acknowledgements" in docs/flows.md. The current attempt is 2. */
+	/** The table under "Acknowledgements" in docs/architecture/delivery.md. The current attempt is 2. */
 	@ParameterizedTest
 	@CsvSource({ "DELIVERING, SAVED, 2, DELIVERED,", "DELIVERING, SAVED, 1, DELIVERED,",
 			"DELIVERING, CONFLICT, 2, CONFLICT,", "DELIVERING, FAILED, 2, DELIVERY_FAILED, DB_DOWN",
