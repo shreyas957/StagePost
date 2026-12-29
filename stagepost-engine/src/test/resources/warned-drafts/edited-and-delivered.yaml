@@ -1,0 +1,15 @@
+# line 8: state check: a person can edit the data and no one else acts before it is delivered
+workflow: sample
+recordType: thing
+start: check
+fields:
+  amount: { type: number }
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    edit: [amount]
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

@@ -1,0 +1,12 @@
+# line 9: YAML aliases are not allowed
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: &r CHECKER
+    notBy: [*r]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

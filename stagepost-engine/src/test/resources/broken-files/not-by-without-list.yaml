@@ -1,0 +1,12 @@
+# line 9: state check (TASK): 'notBy' must be a list with at least one entry
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: STARTER
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

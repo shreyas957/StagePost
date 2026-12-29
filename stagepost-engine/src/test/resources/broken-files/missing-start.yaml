@@ -1,0 +1,11 @@
+# line 2: the file: 'start' is missing
+workflow: sample
+recordType: thing
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

@@ -1,0 +1,12 @@
+# line 6: state check: notBy names 'done', which is not a TASK state or STARTER
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER, done]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

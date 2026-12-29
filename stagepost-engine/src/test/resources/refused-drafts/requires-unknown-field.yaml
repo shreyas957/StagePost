@@ -1,0 +1,12 @@
+# line 11: state check, action approve, requires: 'amount' is not under 'fields'
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done, requires: [amount] }
+  done: { type: END, deliver: true }

@@ -1,0 +1,12 @@
+# line 12: state done (END): 'deliver' must be one of [false, true]
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: yes }

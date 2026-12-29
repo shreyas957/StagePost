@@ -1,0 +1,13 @@
+# line 13: state lost: cannot be reached from the start
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }
+  lost: { type: END, deliver: false }

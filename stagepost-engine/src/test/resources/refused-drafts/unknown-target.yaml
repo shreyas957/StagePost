@@ -1,0 +1,13 @@
+# line 12: state check: there is no state 'later'
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+      wait: { to: later }
+  done: { type: END, deliver: true }

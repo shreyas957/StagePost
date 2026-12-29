@@ -1,0 +1,12 @@
+# line 6: a state cannot be named STARTER
+workflow: sample
+recordType: thing
+start: STARTER
+states:
+  STARTER:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

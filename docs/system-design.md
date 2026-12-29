@@ -97,16 +97,29 @@ flowchart LR
     we --> outcome[MoveOutcome]
 ```
 
+Packages under `com.stagepost.engine`. Each uses only those above it:
+
+| Package | Holds |
+| --- | --- |
+| `definition` | A workflow file as Java records |
+| `reader` | YAML text to a definition |
+| `move` | What goes into a move and what comes out, including refusals |
+| `condition` | Conditions; the only place that uses JEXL |
+| `checker` | Refusals and warnings for a draft |
+| `handler` | The behaviour of `TASK`, `CHOICE` and `END` |
+| `com.stagepost.engine` itself | Only `WorkflowEngine`, which the server calls |
+
 | Class | Job |
 | --- | --- |
 | `WorkflowDefinition`, `StateDefinition`, `ActionDefinition`, `ChoiceBranch`, `FieldDefinition` | The parsed file, unchangeable |
 | `StateType` | `TASK`, `CHOICE`, `END` |
 | `WorkflowReader` | YAML to definition. Reports every problem with its line number |
 | `WorkflowChecker` | The refusals and warnings for a draft |
-| `WorkflowEngine` | `start(definition, data, starter)` and `act(definition, view, request)` |
+| `WorkflowEngine` | `start(definition, data, previousData, starter)` and `act(definition, view, request)` |
 | `StateHandler` | One per state type, as in the base doc |
 | `ConditionEvaluator` | The only class that touches JEXL |
 | `InstanceView` | What the engine may know: data, previous data, starter, current visit, actions so far |
+| `RefusalReason` | The engine's own list of reasons, with the same names as the API codes, because the engine does not depend on `stagepost-api` |
 | `MoveOutcome` | What the server must save: new data if changed, visits entered, final state, whether it ended and whether to deliver |
 | `MoveRefusedException` | A refusal with a reason such as `ROLE_MISSING` |
 
@@ -115,7 +128,9 @@ flowchart LR
 - Read SnakeYAML's node tree (`Yaml.compose`), not plain maps. In YAML 1.1 an action named `yes`, `no` or `on` turns into `true` or `false` in a map. In the node tree the name stays as written, and every node has its line number.
 - Refuse repeated keys. By default SnakeYAML only logs a warning and keeps the last one, which would silently drop a state. With plain nodes, the reader must check this itself.
 - Limits: 64 KB per file, no YAML aliases, nesting at most 10 levels.
-- Unknown settings are errors, so a typing mistake such as `notby` cannot switch a rule off.
+- Unknown settings are errors, so a typing mistake such as `notby` cannot switch a rule off. So are settings of another state type, such as `deliver` on a `TASK`.
+- `deliver` must be written on every `END`. It has no default, because forgetting it would silently lose the record or deliver it.
+- Yes-or-no settings accept only `true` and `false`.
 
 ### Checking a draft
 
@@ -168,6 +183,9 @@ JexlEngine engine = new JexlBuilder()
 - `String` and `BigDecimal` are not needed in the allowlist. Comparing and calculating still work.
 - `ConditionArithmetic` overrides `contains` so that `=~` accepts only a list and compares each item with JEXL's own `equals`. That blocks regular expressions and makes `5 =~ [1, 2, 5]` true.
 - Before running, read the expression's variables (`getVariables`) and refuse if any has no value. This looks at the whole expression, so in `a || b` both fields need a value even when `a` alone would decide.
+- Numbers are given to JEXL as `BigDecimal`, so amounts stay exact and `record.level / 2` is 2.5 for 5.
+- JEXL has no switch for some syntax, so `ConditionEvaluator` refuses it before parsing: `? :`, `??`, text templates, comments, and regular expressions. `ConditionArithmetic` refuses ranges and operators on bits or text parts.
+- `&&`, `||` and `!` accept only real true or false values. JEXL would otherwise turn text and numbers into one.
 - The result must be a `Boolean`. A condition like `record.amount` returns a number and must be an error.
 - Give JEXL a copy of the data, never the original map.
 - Names available: `record`, `previous`, `starter.id`, `starter.type`.

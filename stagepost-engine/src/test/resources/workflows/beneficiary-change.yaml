@@ -1,0 +1,13 @@
+workflow: beneficiary-change
+recordType: beneficiary
+start: check
+states:
+  check:
+    type: TASK
+    role: PAYMENTS_CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: approved }
+      reject:  { to: rejected, comment: required }
+  approved: { type: END, deliver: true }
+  rejected: { type: END, deliver: false }

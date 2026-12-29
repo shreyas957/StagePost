@@ -19,6 +19,11 @@ A condition on an empty field stops the move with an error. If nobody can fill t
 Recommended: add a third publishing warning for optional fields that no earlier `requires` guarantees, and for any use of `previous`.
 **Decided 2026-12-29:** no publishing check. A condition on an empty field stops the move with `CONDITION_FAILED`, as in the base doc.
 
+**16. Does blank text count as a value?**
+The base doc says a `required` or `requires` field "must have a value". It does not say if a space is one, or if a person may empty a field.
+Recommended: blank text counts as missing. A person may clear an optional field they can edit, but never a required one.
+**Decided 2026-12-29:** as recommended.
+
 ## Needed before the tables and API (milestone 3)
 
 **4. How does a draft's address say which team it belongs to?**

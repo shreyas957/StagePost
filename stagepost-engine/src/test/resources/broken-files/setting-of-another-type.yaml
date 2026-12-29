@@ -1,0 +1,13 @@
+# line 8: state check (TASK): unknown setting 'deliver'
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    deliver: true
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

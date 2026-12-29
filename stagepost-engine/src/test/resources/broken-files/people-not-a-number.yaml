@@ -1,0 +1,12 @@
+# line 11: state check, action approve: 'people' must be a whole number
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done, people: two }
+  done: { type: END, deliver: true }

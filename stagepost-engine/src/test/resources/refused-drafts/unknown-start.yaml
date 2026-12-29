@@ -1,0 +1,12 @@
+# line 4: start: there is no state 'begin'
+workflow: sample
+recordType: thing
+start: begin
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

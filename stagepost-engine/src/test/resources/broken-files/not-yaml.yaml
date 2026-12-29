@@ -1,0 +1,4 @@
+# line 4: not valid YAML
+workflow: sample
+recordType: [thing
+start: check

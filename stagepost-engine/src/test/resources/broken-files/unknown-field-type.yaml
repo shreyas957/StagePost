@@ -1,0 +1,14 @@
+# line 6: field amount: 'type' must be one of [boolean, date, number, string]
+workflow: sample
+recordType: thing
+start: check
+fields:
+  amount: { type: integer }
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

@@ -1,0 +1,19 @@
+# line 15: state size: 'otherwise' is missing
+workflow: sample
+recordType: thing
+start: check
+fields:
+  amount: { type: number }
+  country: { type: string }
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: size }
+  size:
+    type: CHOICE
+    choose:
+      - { when: "record.amount > 5", to: done }
+  done: { type: END, deliver: true }

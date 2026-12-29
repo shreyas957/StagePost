@@ -1,0 +1,13 @@
+# line 13: states: 'done' is there twice
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }
+  done: { type: END, deliver: false }

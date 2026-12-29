@@ -1,0 +1,12 @@
+# line 6: state check: only the starter can act, and notBy stops the starter
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: STARTER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

@@ -1,0 +1,58 @@
+# Uses every setting. For tests of what beneficiary-change does not need.
+workflow: purchase-request
+recordType: purchase
+start: review
+oneAtATime: false
+
+fields:
+  amount:   { type: number, required: true }
+  supplier: { type: string, required: true, masked: true }
+  budget:   { type: string }
+  urgent:   { type: boolean }
+  neededBy: { type: date }
+
+states:
+  review:
+    type: TASK
+    role: REVIEWER
+    notBy: [STARTER]
+    edit: [budget, neededBy]
+    actions:
+      forward: { to: size-check, requires: [budget] }
+      ask:     { to: correct, comment: required }
+      no:      { to: refused, comment: required }
+
+  correct:
+    type: TASK
+    role: STARTER
+    edit: [amount, supplier]
+    actions:
+      resubmit: { to: review }
+
+  size-check:
+    type: CHOICE
+    choose:
+      - when: "record.amount > 1000"
+        to: board
+    otherwise: manager
+
+  manager:
+    type: TASK
+    role: MANAGER
+    notBy: [STARTER, review]
+    actions:
+      approve: { to: ordered }
+      back:    { to: review }
+
+  board:
+    type: TASK
+    role: BOARD
+    notBy: [STARTER, review]
+    notify: true
+    actions:
+      approve: { to: ordered, people: 2 }
+      back:    { to: review, people: 2 }
+      decline: { to: refused, comment: required }
+
+  ordered: { type: END, deliver: true }
+  refused: { type: END, deliver: false }

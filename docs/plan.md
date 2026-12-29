@@ -38,19 +38,21 @@ If time runs short, stop after milestone 6. The base doc says 5, but without log
 
 Plain Java. No database, Spring or Kafka in this milestone.
 
-- [ ] **2.1 The two example files.** `loan-application.yaml` and `beneficiary-change.yaml` from the base doc, as test resources of `stagepost-engine`.
-- [ ] **2.2 Read a workflow file.** Definition records and `WorkflowReader` on SnakeYAML's node tree. It knows every setting from the start, also `notify`, `masked` and `oneAtATime`, which are used later.
-  Finished when: both files are read, and each of these is refused with its line number: repeated name, unknown setting, too large, alias. An action named `no` keeps its name.
-- [ ] **2.3 Conditions.** `ConditionEvaluator` with the [tested settings](system-design.md#conditions) and `ConditionArithmetic`.
+- [x] **2.1 The first example file.** `beneficiary-change.yaml` from the base doc, a simple maker-checker, as a test resource of `stagepost-engine`. Shreyas chose it as the test workflow for now; the loan file is task 2.7. What maker-checker does not use is tested with a small file, `purchase-request.yaml`.
+- [x] **2.2 Read a workflow file.** Definition records and `WorkflowReader` on SnakeYAML's node tree. It knows every setting from the start, also `notify`, `masked` and `oneAtATime`, which are used later.
+  Finished when: both test files are read, and each of these is refused with its line number: repeated name, unknown setting, too large, alias. An action named `no` keeps its name.
+- [x] **2.3 Conditions.** `ConditionEvaluator` with the [tested settings](system-design.md#conditions) and `ConditionArithmetic`.
   Finished when: every condition in the system design's problem table is refused or gives the right answer. Also refused: `getClass`, `new(...)`, assignment, loops, a result that is not true or false, 501 characters.
-- [ ] **2.4 Move a record.** `WorkflowEngine`, the handlers for `TASK`, `CHOICE` and `END`, `MoveOutcome`. Starting also checks required fields and field types.
-  Finished when: `check` plus `approve` leads to `approved` with `deliver: true`, and `size-check` picks the committee for a large loan.
-- [ ] **2.5 Rules of a task.** `role`, `notBy`, `edit`, `requires`, `comment` and `people`, in the [order of checks](system-design.md#rest-api).
+- [x] **2.4 Move a record.** `WorkflowEngine`, the handlers for `TASK`, `CHOICE` and `END`, `MoveOutcome`. Starting also checks required fields and field types.
+  Finished when: `check` plus `approve` leads to `approved` with `deliver: true`, and a `CHOICE` picks the right branch for a large and a small amount.
+- [x] **2.5 Rules of a task.** `role`, `notBy`, `edit`, `requires`, `comment` and `people`, in the [order of checks](system-design.md#rest-api).
   Finished when: there is one test per refusal, plus: 2 approvals needed, one decline ends it, a loop back needs fresh approvals, `notBy` works across several visits.
-- [ ] **2.6 Check a draft.** `WorkflowChecker` with all refusals and both warnings. It comes after 2.3 because it tries conditions on sample data.
-  Finished when: there is one broken file per refusal, refused for that reason only, and one file per warning. The two example files give no warnings.
+- [x] **2.6 Check a draft.** `WorkflowChecker` with all refusals and both warnings. It comes after 2.3 because it tries conditions on sample data.
+  Finished when: there is one broken file per refusal, refused for that reason only, and one file per warning. The two test files give no warnings.
+- [ ] **2.7 The loan example.** `loan-application.yaml` from the base doc as a second example file, with its tests. Left out for now by Shreyas; the worked example in 3.7 needs it.
+  Finished when: the loan file is read without refusals or warnings, and tests move a loan through `ask` and resubmit to the committee.
 
-**Milestone done when:** tests move a loan through `ask` and resubmit to the committee, and a beneficiary change to `approved`, all in memory.
+**Milestone done when:** tests move a beneficiary change to `approved` and, with 2.7, a loan through `ask` and resubmit to the committee, all in memory.
 
 ## 3. Instances
 

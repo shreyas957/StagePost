@@ -1,0 +1,13 @@
+# line 5: the file: 'start' is there twice
+workflow: sample
+recordType: thing
+start: check
+start: done
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

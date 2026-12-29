@@ -1,0 +1,11 @@
+# line 10: state check, actions: must contain names with their settings
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions: {}
+  done: { type: END, deliver: true }

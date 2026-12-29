@@ -1,0 +1,25 @@
+# line 15: state size: choices form a loop with no person in it
+workflow: sample
+recordType: thing
+start: check
+fields:
+  amount: { type: number }
+  country: { type: string }
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: size }
+  size:
+    type: CHOICE
+    choose:
+      - { when: "record.amount > 5", to: again }
+    otherwise: done
+  done: { type: END, deliver: true }
+  again:
+    type: CHOICE
+    choose:
+      - { when: "record.amount > 9", to: size }
+    otherwise: done

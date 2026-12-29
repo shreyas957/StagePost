@@ -1,0 +1,12 @@
+# line 7: state check: 'type' must be one of [CHOICE, END, TASK]
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: WAIT
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

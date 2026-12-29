@@ -1,0 +1,11 @@
+# line 10: state check, action approve: only the starter can act, so 'people' must be 1
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: STARTER
+    actions:
+      approve: { to: done, people: 2 }
+  done: { type: END, deliver: true }

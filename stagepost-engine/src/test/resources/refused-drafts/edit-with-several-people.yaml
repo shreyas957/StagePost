@@ -1,0 +1,14 @@
+# line 13: state check, action approve: the state has 'edit'
+workflow: sample
+recordType: thing
+start: check
+fields:
+  amount: { type: number }
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    edit: [amount]
+    actions:
+      approve: { to: done, people: 2 }
+  done: { type: END, deliver: true }

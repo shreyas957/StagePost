@@ -1,0 +1,20 @@
+# line 18: state size: the condition cannot be calculated
+workflow: sample
+recordType: thing
+start: check
+fields:
+  amount: { type: number }
+  country: { type: string }
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: size }
+  size:
+    type: CHOICE
+    choose:
+      - { when: "record.amount > 0 && record.country > 5", to: done }
+    otherwise: done
+  done: { type: END, deliver: true }

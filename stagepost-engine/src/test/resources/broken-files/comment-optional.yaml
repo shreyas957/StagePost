@@ -1,0 +1,12 @@
+# line 11: state check, action approve: 'comment' must be one of [required]
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done, comment: optional }
+  done: { type: END, deliver: true }

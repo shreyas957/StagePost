@@ -1,0 +1,14 @@
+# line 13: state stuck: has no way to an END
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notBy: [STARTER]
+    actions:
+      approve: { to: done }
+      hold: { to: stuck }
+  stuck: { type: TASK, role: CHECKER, actions: { again: { to: stuck } } }
+  done: { type: END, deliver: true }

@@ -1,0 +1,11 @@
+# line 4: a record can be delivered without anyone except the starter acting on it
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }

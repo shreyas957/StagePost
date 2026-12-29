@@ -1,0 +1,12 @@
+# line 9: state check (TASK): unknown setting 'notby'
+workflow: sample
+recordType: thing
+start: check
+states:
+  check:
+    type: TASK
+    role: CHECKER
+    notby: [STARTER]
+    actions:
+      approve: { to: done }
+  done: { type: END, deliver: true }
