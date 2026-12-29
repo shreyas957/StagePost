@@ -25,9 +25,9 @@ If time runs short, stop after milestone 6. The base doc says 5, but without log
 - [x] **1.0 Git repository.** `main` on GitHub, `shreyas957/StagePost`.
 - [x] **1.1 Parent POM and Maven modules.**
 - [x] **1.2 `compose.yaml`** with PostgreSQL 18 (port 5433) and Kafka 4.4.0 (port 9092).
-- [ ] **1.3 Database connection.** Flyway runs as the owner and the application as `stagepost_app`, which has fewer rights. An init script creates that user for Compose and for the tests.
+- [x] **1.3 Database connection.** Flyway runs as the owner and the application as `stagepost_app`, which has fewer rights. An init script creates that user for Compose and for the tests.
   Finished when: the server starts against Compose, with Flyway and the application connected as different users. The startup test was removed at Shreyas's request; ask before adding it back.
-- [ ] **1.4 Error answers.** `ErrorCode` in `stagepost-api`, `ProblemHandler` in the server.
+- [x] **1.4 Error answers.** `ErrorCode` in `stagepost-api`, `ProblemHandler` in the server.
   Finished when: an unknown path and a broken body both answer `application/problem+json` with a `code`.
 - [ ] **1.5 Who is calling.** `Caller`, `CallerType` and `CurrentCaller`. In `src/test` only: a filter that reads `X-Dev-User`, `X-Dev-Roles` and `X-Dev-Client`, used by `TestStagePostServerApplication`.
   Finished when: a test shows the right `Caller` with headers and `NOT_SIGNED_IN` without them, and the built jar does not contain the filter.

@@ -276,12 +276,13 @@ If more people are still needed, `state` and `visit` are unchanged.
 
 | Status | Code | When |
 | --- | --- | --- |
-| 400 | `BAD_REQUEST` | Broken JSON or a missing header such as `Idempotency-Key` |
+| 400 | `BAD_REQUEST` | Broken JSON or a missing header such as `Idempotency-Key`. Also other caller mistakes without their own code, such as 405 and 415, which keep their status |
 | 401 | `NOT_SIGNED_IN` | No valid login |
 | 403 | `NOT_PERMITTED` | For example, a person without the admin role publishes, or an admin publishes their own draft |
 | 404 | `WORKFLOW_NOT_FOUND` | No published workflow with that name for this client |
 | 422 | `INVALID_WORKFLOW` | A draft failed its checks; the answer lists every problem with its line |
 | 422 | `WARNINGS_NOT_ACCEPTED` | Publishing without a reason although there are warnings |
+| 500 | `INTERNAL_ERROR` | A fault in the server |
 
 Error answers name fields but never show their values.
 
