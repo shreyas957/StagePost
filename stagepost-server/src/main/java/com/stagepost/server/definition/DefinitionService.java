@@ -109,6 +109,19 @@ public class DefinitionService {
 		return clients.findAll().stream().filter(client -> admin || access.isOwner(caller, client)).toList();
 	}
 
+	/** Whether this person is an admin or owns the workflows of some client. */
+	@Transactional(readOnly = true)
+	public boolean mayManage(Caller caller) {
+		return access.isAdmin(caller) || !clients(caller).isEmpty();
+	}
+
+	@Transactional(readOnly = true)
+	public void requireManager(Caller caller) {
+		if (!mayManage(caller)) {
+			throw new RequestRefusedException(ErrorCode.NOT_PERMITTED, "Only admins and workflow owners may see this");
+		}
+	}
+
 	/** All versions of these clients' workflows, newest first. */
 	@Transactional(readOnly = true)
 	public List<WorkflowVersion> versions(List<ClientService> of) {

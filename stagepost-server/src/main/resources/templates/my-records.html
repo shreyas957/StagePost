@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My records', ~{::section})}">
+<body>
+<section>
+	<p class="note">Records you started, newest first.</p>
+	<th:block th:replace="~{lists :: records('You have not started any records.', false, true)}"></th:block>
+</section>
+</body>
+</html>

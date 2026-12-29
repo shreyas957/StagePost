@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Workflows', ~{::article})}">
+<body>
+<article>
+	<p class="empty" th:if="${clients.isEmpty()}">No application is registered yet.</p>
+	<section th:each="found : ${clients}">
+		<h2 th:text="${found.client().clientKey()}"></h2>
+		<p class="note" th:text="|Signs in as ${found.client().oauthClientId()}. Workflows belong to people with the role ${found.client().ownerRole()}.|"></p>
+		<p class="empty" th:if="${found.versions().isEmpty()}">No workflows yet.</p>
+		<div class="wide" th:unless="${found.versions().isEmpty()}">
+			<table>
+				<thead>
+				<tr>
+					<th>Workflow</th>
+					<th>Version</th>
+					<th>Status</th>
+					<th>Uploaded</th>
+					<th>Published</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr th:each="version : ${found.versions()}">
+					<td><a th:href="@{/workflows/{client}/{workflow}/{version}(client=${found.client().clientKey()},workflow=${version.workflow()},version=${version.number()})}"
+						th:text="${version.workflow()}"></a></td>
+					<td th:text="${version.number()}"></td>
+					<td>
+						<span class="status" th:classappend="${version.status()}" th:text="${version.status()}"></span>
+						<small th:unless="${version.warnings().isEmpty()}" th:text="|${version.warnings().size()} warnings|"></small>
+					</td>
+					<td th:text="${version.drafted()}"></td>
+					<td th:text="${version.published()}"></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<p th:if="${found.owner()}"><a class="button"
+			th:href="@{/workflows/{client}/new(client=${found.client().clientKey()})}">Upload a workflow</a></p>
+	</section>
+
+	<section th:if="${admin}">
+		<h2>Register an application</h2>
+		<form class="stacked" method="post" th:action="@{/workflows/clients}">
+			<label for="clientKey">Key, such as lending</label>
+			<input id="clientKey" name="clientKey" required th:value="${param.clientKey}">
+			<label for="oauthClientId">Client ID that the application signs in with</label>
+			<input id="oauthClientId" name="oauthClientId" required th:value="${param.oauthClientId}">
+			<label for="ownerRole">Role of the people who may upload its workflows</label>
+			<input id="ownerRole" name="ownerRole" required th:value="${param.ownerRole}">
+			<label for="pageUrlHost">Host of the application's own pages, if records link to them</label>
+			<input id="pageUrlHost" name="pageUrlHost" placeholder="lending.example.com" th:value="${param.pageUrlHost}">
+			<button type="submit">Register</button>
+		</form>
+	</section>
+</article>
+</body>
+</html>

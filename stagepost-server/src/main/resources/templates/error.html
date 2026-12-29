@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${status == 401 ? 'Signing in did not work'
+	: (status == 403 ? 'You may not do this' : (status == 404 ? 'Not found' : 'Something went wrong'))}, ~{::section})}">
+<body>
+<section>
+	<p th:if="${explanation}" th:text="${explanation}"></p>
+	<th:block th:unless="${explanation}" th:switch="${status}">
+		<p th:case="401">The login was not completed, or your account cannot use StagePost.</p>
+		<p th:case="403">Your roles do not allow this, or the page was open for too long. Open it again and retry.</p>
+		<p th:case="404">It does not exist, or you may not see it.</p>
+		<p th:case="*">Nothing was changed. Try again, and tell an administrator if it keeps happening.</p>
+	</th:block>
+	<p><a class="button" th:href="@{/}" th:text="${status == 401} ? 'Sign in again' : 'Go to my inbox'"></a></p>
+</section>
+</body>
+</html>

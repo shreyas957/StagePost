@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Lists of records. They never show record data. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="records(empty, showStarter, canCancel)">
+	<p class="empty" th:if="${records.isEmpty()}" th:text="${empty}"></p>
+	<div class="wide" th:unless="${records.isEmpty()}">
+		<table>
+			<thead>
+			<tr>
+				<th>Record</th>
+				<th>Workflow</th>
+				<th>State</th>
+				<th>Status</th>
+				<th>There for</th>
+				<th th:if="${showStarter}">Started by</th>
+				<th th:if="${canCancel}"></th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="found : ${records}">
+				<td><a th:href="@{/records/{id}(id=${found.id()})}" th:text="|${found.recordType()} ${found.recordKey()}|"></a></td>
+				<td th:text="${found.workflow()}"></td>
+				<td th:text="${found.state()}"></td>
+				<td><th:block th:replace="~{lists :: status(${found.status()}, ${found.errorCode()})}"></th:block></td>
+				<td th:text="${found.since()}"></td>
+				<td th:if="${showStarter}" class="id" th:text="${found.starter()}"></td>
+				<td th:if="${canCancel}">
+					<th:block th:if="${found.running()}">
+						<th:block th:replace="~{lists :: cancel(${found.id()})}"></th:block>
+					</th:block>
+				</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+	<p class="note" th:if="${records.size() >= limit}" th:text="|The list ends after about ${limit} records.|"></p>
+</th:block>
+
+<th:block th:fragment="status(status, errorCode)">
+	<span class="status" th:classappend="${status}" th:text="${status}"></span>
+	<code th:if="${errorCode}" th:text="${errorCode}"></code>
+</th:block>
+
+<details class="confirm" th:fragment="cancel(id)">
+	<summary>Cancel</summary>
+	<form method="post" th:action="@{/records/{id}/cancel(id=${id})}">
+		<p>This ends the workflow. It cannot be undone.</p>
+		<button type="submit" class="danger">Yes, cancel it</button>
+	</form>
+</details>
+</body>
+</html>

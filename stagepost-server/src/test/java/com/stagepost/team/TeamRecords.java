@@ -51,6 +51,11 @@ public class TeamRecords {
 			.instanceId();
 	}
 
+	/** Started by whoever is signed in. */
+	public UUID apply(String reference, Loan loan) {
+		return workflows.start(WorkflowStart.of("loan-application").recordKey(reference).data(loan)).instanceId();
+	}
+
 	public UUID change(String id, Beneficiary proposed, String clerk) {
 		Beneficiary current = beneficiary(id);
 		int version = jdbc.sql("select version from beneficiary where id = :id").param("id", id).query(Integer.class)

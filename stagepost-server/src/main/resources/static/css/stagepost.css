@@ -1,0 +1,112 @@
+:root {
+	color-scheme: light dark;
+	--back: light-dark(#f7f7f5, #181a1b);
+	--card: light-dark(#ffffff, #222526);
+	--text: light-dark(#1f2426, #e6e6e3);
+	--soft: light-dark(#5d666a, #a2abaf);
+	--line: light-dark(#dcdedb, #3a3f41);
+	--main: light-dark(#0b5e55, #6cc7ba);
+	--on-main: light-dark(#ffffff, #0d2320);
+	--bad: light-dark(#a3271f, #f0958d);
+	--good: light-dark(#1f6b35, #86cf9a);
+	--mark: light-dark(#fdf3d0, #3d361d);
+}
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	background: var(--back);
+	color: var(--text);
+	font: 16px/1.5 system-ui, sans-serif;
+}
+
+header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem 1.5rem;
+	padding: .75rem 1.5rem;
+	background: var(--card);
+	border-bottom: 1px solid var(--line);
+}
+
+header .name { font-weight: 700; color: var(--text); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.signout { display: flex; align-items: center; gap: .75rem; margin-left: auto; color: var(--soft); }
+
+main { max-width: 64rem; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+h1 { font-size: 1.6rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+a { color: var(--main); }
+small, .note, .none, .empty { color: var(--soft); }
+.empty { padding: 1.5rem; border: 1px dashed var(--line); border-radius: 6px; }
+
+.wide { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+th, td { padding: .55rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { color: var(--soft); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.data tbody th { width: 14rem; font-weight: 600; }
+.data th small, .data td > small { display: block; font-weight: 400; }
+tr.changed { background: var(--mark); }
+.value { white-space: pre-wrap; overflow-wrap: anywhere; }
+.id { font-family: ui-monospace, monospace; font-size: .875rem; overflow-wrap: anywhere; }
+
+.facts { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin: 0 0 1rem; }
+.facts dt { color: var(--soft); font-size: .875rem; }
+.facts dd { margin: 0; }
+
+.status { padding: .1rem .5rem; border: 1px solid currentColor; border-radius: 1rem; font-size: .8rem; white-space: nowrap; }
+.status.DELIVERY_FAILED, .status.CONFLICT { color: var(--bad); }
+.status.DELIVERED, .status.PUBLISHED { color: var(--good); }
+.status.CANCELLED, .status.CLOSED, .status.RETIRED { color: var(--soft); }
+
+.done, .refusal { margin: 0 0 1.25rem; padding: .75rem 1rem; border-left: 4px solid; background: var(--card); }
+.done { border-color: var(--good); }
+.refusal { border-color: var(--bad); }
+.refusal p { margin: 0; }
+
+label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+input, select, textarea {
+	width: 100%;
+	max-width: 32rem;
+	padding: .45rem .6rem;
+	border: 1px solid var(--soft);
+	border-radius: 4px;
+	background: var(--card);
+	color: var(--text);
+	font: inherit;
+}
+.stacked button { display: block; margin-top: 1rem; }
+textarea.code, .file { max-width: none; font: .875rem/1.5 ui-monospace, monospace; }
+
+button, .button {
+	display: inline-block;
+	padding: .45rem 1rem;
+	border: 1px solid var(--main);
+	border-radius: 4px;
+	background: var(--main);
+	color: var(--on-main);
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+button[hidden] { display: none; }
+button.quiet { background: none; border-color: var(--line); color: var(--text); padding: .2rem .7rem; }
+button.danger { background: none; border-color: var(--bad); color: var(--bad); }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.actions small { display: block; }
+summary { cursor: pointer; color: var(--main); }
+.confirm { margin-top: .75rem; }
+td .confirm { margin-top: 0; }
+
+.history { padding-left: 1.25rem; }
+.history li { margin-bottom: 1rem; }
+.step p { margin: .25rem 0; }
+.step details { display: inline-block; vertical-align: top; }
+blockquote { margin: .25rem 0; padding-left: .75rem; border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.file { background: var(--card); border: 1px solid var(--line); padding: .75rem 1rem .75rem 3.5rem; overflow-x: auto; }
+.file li { white-space: pre; }
+.file li::marker { color: var(--soft); }

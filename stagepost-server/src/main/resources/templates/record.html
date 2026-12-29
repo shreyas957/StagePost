@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{layout :: page(${record.recordType() + ' ' + record.recordKey()}, ~{::article})}">
+<body>
+<article>
+	<dl class="facts">
+		<div><dt>Workflow</dt><dd th:text="${record.workflow()}"></dd></div>
+		<div><dt>State</dt><dd th:text="${record.state()}"></dd></div>
+		<div><dt>Status</dt><dd><th:block th:replace="~{lists :: status(${record.status()}, ${record.errorCode()})}"></th:block></dd></div>
+		<div><dt>Started by</dt><dd class="id" th:text="${record.starter()}"></dd></div>
+		<div th:if="${record.pageUrl()}"><dt>Team's page</dt>
+			<dd><a th:href="${record.pageUrl()}" target="_blank" rel="noopener noreferrer">Open</a></dd></div>
+	</dl>
+
+	<form id="act" method="post" th:action="@{/records/{id}/act(id=${record.id()})}">
+		<!-- Pressing Enter in an input presses the first button. This one does nothing, so nobody approves by accident. -->
+		<button type="submit" disabled hidden></button>
+		<input type="hidden" name="visit" th:value="${record.visit()}">
+		<input type="hidden" name="revision" th:value="${record.revision()}">
+
+		<h2>Data</h2>
+		<p class="empty" th:if="${record.fields().isEmpty()}">This record has no data.</p>
+		<div class="wide" th:unless="${record.fields().isEmpty()}">
+			<table class="data">
+				<thead>
+				<tr>
+					<th>Field</th>
+					<th th:if="${record.comparing()}">Before</th>
+					<th th:text="${record.comparing()} ? 'After' : 'Value'"></th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr th:each="field : ${record.fields()}" th:classappend="${field.changed()} ? 'changed'">
+					<th scope="row">
+						<span th:text="${field.name()}"></span>
+						<small th:if="${field.changed()}">changed</small>
+					</th>
+					<td th:if="${record.comparing()}">
+						<th:block th:replace="~{record :: value(${field.masked()}, ${field.before()})}"></th:block>
+					</td>
+					<td>
+						<th:block th:unless="${field.input()}">
+							<th:block th:replace="~{record :: value(${field.masked()}, ${field.now()})}"></th:block>
+						</th:block>
+						<th:block th:if="${field.input()}">
+							<details th:if="${field.masked()}" class="masked" th:open="${refusal != null}">
+								<summary>Hidden. Open to see or change</summary>
+								<th:block th:replace="~{record :: editor(${field})}"></th:block>
+							</details>
+							<th:block th:unless="${field.masked()}">
+								<th:block th:replace="~{record :: editor(${field})}"></th:block>
+							</th:block>
+							<small th:unless="${field.neededFor().isEmpty()}"
+								th:text="|Needed for: ${#strings.listJoin(field.neededFor(), ', ')}|"></small>
+						</th:block>
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<th:block th:unless="${record.actions().isEmpty()}">
+			<h2>What do you want to do?</h2>
+			<label for="comment">Comment</label>
+			<textarea id="comment" name="comment" rows="3" maxlength="2000">
+[[${comment}]]</textarea>
+			<div class="actions">
+				<div th:each="offer : ${record.actions()}">
+					<button type="submit" name="action" th:value="${offer.action().name()}"
+						th:text="${offer.action().name()}"></button>
+					<small th:if="${offer.action().commentRequired()}">needs a comment</small>
+					<small th:if="${offer.action().people() > 1}"
+						th:text="|${offer.peopleSoFar()} of ${offer.action().people()} people so far|"></small>
+				</div>
+			</div>
+		</th:block>
+	</form>
+
+	<section th:if="${record.canRetry()}">
+		<h2>The delivery failed</h2>
+		<p th:if="${record.canClose()}">The team's application could not save this record. Send it again, or give up.</p>
+		<p th:unless="${record.canClose()}">The team's application did not answer, so the record may or may not be saved.
+			Sending it again is safe: it is never saved twice.</p>
+		<form method="post" th:action="@{/records/{id}/retry(id=${record.id()})}">
+			<button type="submit">Send again</button>
+		</form>
+		<details class="confirm" th:if="${record.canClose()}">
+			<summary>Give up</summary>
+			<form method="post" th:action="@{/records/{id}/close(id=${record.id()})}">
+				<p>The record will not be saved. It cannot be undone.</p>
+				<button type="submit" class="danger">Yes, give up</button>
+			</form>
+		</details>
+	</section>
+
+	<section th:if="${record.canCancel()}">
+		<h2>You started this</h2>
+		<th:block th:replace="~{lists :: cancel(${record.id()})}"></th:block>
+	</section>
+
+	<h2>History</h2>
+	<ol class="history">
+		<li th:each="visit : ${record.history()}">
+			<strong th:text="${visit.state()}"></strong> <small th:text="|since ${visit.entered()}|"></small>
+			<div class="step" th:each="step : ${visit.steps()}">
+				<p><span class="id" th:text="${step.person()}"></span> chose <b th:text="${step.action()}"></b>
+					<small th:text="${step.time()}"></small></p>
+				<blockquote th:if="${step.comment()}" th:text="${step.comment()}"></blockquote>
+				<p th:each="change : ${step.changes()}">
+					<span th:text="${change.name()}"></span>:
+					<th:block th:replace="~{record :: value(${change.masked()}, ${change.before()})}"></th:block>
+					became
+					<th:block th:replace="~{record :: value(${change.masked()}, ${change.now()})}"></th:block>
+				</p>
+			</div>
+		</li>
+	</ol>
+</article>
+
+<th:block th:fragment="value(masked, text)">
+	<span class="none" th:if="${#strings.isEmpty(text)}">empty</span>
+	<th:block th:unless="${#strings.isEmpty(text)}">
+		<details class="masked" th:if="${masked}">
+			<summary>Hidden. Open to see</summary>
+			<span class="value" th:text="${text}"></span>
+		</details>
+		<span class="value" th:unless="${masked}" th:text="${text}"></span>
+	</th:block>
+</th:block>
+
+<th:block th:fragment="editor(field)" th:with="name=${'field.' + field.name()}">
+	<th:block th:switch="${field.input()}">
+		<input th:case="'NUMBER'" type="text" inputmode="decimal" autocomplete="off" th:name="${name}"
+			th:aria-label="${field.name()}" th:value="${field.entered()}">
+		<input th:case="'DATE'" type="date" th:name="${name}" th:aria-label="${field.name()}"
+			th:value="${field.entered()}">
+		<select th:case="'BOOLEAN'" th:name="${name}" th:aria-label="${field.name()}">
+			<option value=""></option>
+			<option value="true" th:selected="${field.entered() == 'true'}">yes</option>
+			<option value="false" th:selected="${field.entered() == 'false'}">no</option>
+		</select>
+		<textarea th:case="*" rows="1" th:name="${name}" th:aria-label="${field.name()}">
+[[${field.entered()}]]</textarea>
+	</th:block>
+</th:block>
+</body>
+</html>

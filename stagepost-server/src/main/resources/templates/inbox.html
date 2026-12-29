@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My inbox', ~{::section})}">
+<body>
+<section>
+	<p class="note">Records you can act on now, and failed deliveries you can retry.</p>
+	<th:block th:replace="~{lists :: records('Nothing is waiting for you.', true, false)}"></th:block>
+</section>
+</body>
+</html>

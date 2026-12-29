@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{layout :: page(${'Upload a workflow for ' + clientKey}, ~{::article})}">
+<body>
+<article>
+	<form class="stacked" method="post" th:action="@{/workflows/{client}/new(client=${clientKey})}">
+		<label for="workflow">Name, the same as in the file</label>
+		<input id="workflow" name="workflow" required placeholder="loan-application" th:value="${workflow}">
+		<label for="yaml">Workflow file</label>
+		<textarea id="yaml" name="yaml" class="code" rows="30" required spellcheck="false">
+[[${yaml}]]</textarea>
+		<p class="note">The file is checked and saved as a draft. Someone else publishes it.</p>
+		<button type="submit">Check and save</button>
+	</form>
+</article>
+</body>
+</html>

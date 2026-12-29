@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{layout :: page(${version.workflow() + ' version ' + version.number()}, ~{::article})}">
+<body>
+<article>
+	<dl class="facts">
+		<div><dt>Application</dt><dd th:text="${clientKey}"></dd></div>
+		<div><dt>Status</dt><dd><span class="status" th:classappend="${version.status()}" th:text="${version.status()}"></span></dd></div>
+		<div><dt>Uploaded</dt><dd><th:block th:text="${version.drafted()}"></th:block> by <span class="id" th:text="${version.draftedBy()}"></span></dd></div>
+		<div th:if="${version.publishedBy()}"><dt>Published</dt><dd><th:block th:text="${version.published()}"></th:block> by <span class="id" th:text="${version.publishedBy()}"></span></dd></div>
+	</dl>
+
+	<section th:unless="${version.warnings().isEmpty()}">
+		<h2>Warnings</h2>
+		<ul>
+			<li th:each="warning : ${version.warnings()}" th:text="|Line ${warning.line()}: ${warning.message()}|"></li>
+		</ul>
+		<p th:if="${version.warningsReason()}" th:text="|Accepted because: ${version.warningsReason()}|"></p>
+	</section>
+	<p class="note" th:if="${version.warnings().isEmpty()}">The checks found no problems.</p>
+
+	<form class="stacked" th:if="${canPublish}" method="post"
+		th:action="@{/workflows/{client}/{workflow}/{version}/publish(client=${clientKey},workflow=${version.workflow()},version=${version.number()})}">
+		<th:block th:unless="${version.warnings().isEmpty()}">
+			<label for="warningsReason">Why are the warnings acceptable?</label>
+			<textarea id="warningsReason" name="warningsReason" rows="2" maxlength="2000" required>
+[[${reason}]]</textarea>
+		</th:block>
+		<button type="submit">Publish</button>
+	</form>
+	<p class="note" th:if="${waitsForSomeoneElse}">An admin who did not upload it has to publish it.</p>
+	<p th:if="${owner}"><a th:href="@{/workflows/{client}/new(client=${clientKey},workflow=${version.workflow()},version=${version.number()})}">Write a new version from this file</a></p>
+
+	<h2>File</h2>
+	<ol class="file"><li th:each="line : ${lines}" th:text="${line}"></li></ol>
+</article>
+</body>
+</html>

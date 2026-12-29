@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:fragment="page(title, content)">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title} + ' - StagePost'">StagePost</title>
+	<link rel="stylesheet" th:href="@{/css/stagepost.css}">
+	<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+	<a class="name" th:href="@{/}">StagePost</a>
+	<nav sec:authorize="isAuthenticated()">
+		<a th:href="@{/inbox}">My inbox</a>
+		<a th:href="@{/records}">My records</a>
+		<th:block th:if="${@navigation.showsManagement()}">
+			<a th:href="@{/workflows}">Workflows</a>
+			<a th:href="@{/status}">Status</a>
+		</th:block>
+	</nav>
+	<form class="signout" sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}">
+		<span sec:authentication="name"></span>
+		<button type="submit" class="quiet">Sign out</button>
+	</form>
+</header>
+<main>
+	<h1 th:text="${title}"></h1>
+	<p class="done" role="status" th:if="${done}" th:text="${done}"></p>
+	<div class="refusal" role="alert" th:if="${refusal}">
+		<p th:text="${refusal.message()}"></p>
+		<ul th:unless="${refusal.problems().isEmpty()}">
+			<li th:each="problem : ${refusal.problems()}" th:text="|Line ${problem.line()}: ${problem.message()}|"></li>
+		</ul>
+	</div>
+	<th:block th:replace="${content}"></th:block>
+</main>
+</body>
+</html>

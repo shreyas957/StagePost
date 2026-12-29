@@ -58,7 +58,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
 
 - [x] **3.1 Tables.** `V1__schema.sql` from the [database design](database-design.md#schema).
   Finished when: tests show each unique index refusing, and `stagepost_app` failing to update or delete audit rows.
-- [ ] **3.2 Records and repositories.** One record per table and the repository interfaces in `stagepost-core`, the SQL in `stagepost-server`.
+- [x] **3.2 Records and repositories.** One record per table and the repository interfaces in `stagepost-core`, the SQL in `stagepost-server`.
   Finished when: every repository method has a test on real PostgreSQL. Amounts come back exactly as saved.
 - [x] **3.3 Calling services.** `POST /api/v1/clients` for admins, `DefinitionCache`. The tests publish the example files through 7.1, so no separate loader was needed.
   Finished when: a client can be registered, a second one with the same key is refused, and a person who is not an admin is refused.
@@ -70,7 +70,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
   Finished when: each row of "Who may see what" has a test, and a person without a role gets `NOT_FOUND`.
 - [x] **3.7 Take an action.** `MoveService` and `POST /api/v1/instances/{id}/actions`.
   Finished when: the [worked example](flows.md#worked-example-a-loan-of-620000) passes on the real database and ends with one unsent `DELIVER` row.
-- [ ] **3.8 Lists, history and cancel.** Inbox, history, `InstanceQueryService` for "my records", cancel.
+- [x] **3.8 Lists, history and cancel.** Inbox, history, `InstanceQueryService` for "my records", cancel.
   Finished when: the inbox hides records the person may not act on or already acted on. Only the starter can cancel, and only while running.
 - [x] **3.9 Two people at once, and failures in the middle.**
   Finished when: of two people acting at the same moment, one moves the record and the other gets a clear answer. A failing condition leaves every table unchanged. Every error code used so far has a test.
@@ -114,11 +114,11 @@ This is where real login comes in: OpenID Connect for people, OAuth2 client cred
   Finished when: `docker compose up` gives a working realm without clicking.
 - [x] **6.2 Tokens on the API.** Bearer tokens on `/api/**`: signature, issuer, expiry, audience, and roles from the place named in the settings.
   Finished when: a wrong signature, an expired token, a wrong audience and a wrong issuer all give 401, and roles are read correctly from a Keycloak token and from a token with a plain top-level `roles` list, by changing only settings.
-- [ ] **6.3 SDK login.** Client credentials, and the starter's ID (`sub`) from the current login.
+- [x] **6.3 SDK login.** Client credentials, and the starter's ID (`sub`) from the current login.
   Finished when: the test lending application starts a workflow with real tokens.
 - [x] **6.4 Browser login for pages,** with session and CSRF protection.
   Finished when: a person signs in and reaches a protected test page.
-- [ ] **6.5 Test the rules again with real tokens.**
+- [x] **6.5 Test the rules again with real tokens.**
   Finished when: the starter is refused in `document-check` when signed in through Keycloak.
 
 **Milestone done when:** people signed in through Keycloak finish a loan, and nobody can act where `notBy` stops them.
@@ -140,12 +140,12 @@ This is where real login comes in: OpenID Connect for people, OAuth2 client cred
 
 Pages call the same services as REST and contain no rules.
 
-- [ ] **8.1 My inbox and My records.**
+- [x] **8.1 My inbox and My records.**
   Finished when: failed deliveries appear only for people who may retry them, and lists contain no record data.
-- [ ] **8.2 Record page.** Buttons, inputs by field type, history, old and new side by side, masked fields, checked page link.
+- [x] **8.2 Record page.** Buttons, inputs by field type, history, old and new side by side, masked fields, checked page link.
   Finished when: a workflow the pages have never seen shows the right buttons and inputs.
-- [ ] **8.3 Workflows page.** Upload, see the problems, accept warnings, publish.
-- [ ] **8.4 Admin status page.**
+- [x] **8.3 Workflows page.** Upload, see the problems, accept warnings, publish.
+- [x] **8.4 Admin status page.**
   Finished when: the page's HTML contains no record data.
 
 **Milestone done when:** the base doc's demo runs without calling the API by hand, with the lending application from 4.6 as the team's system.
@@ -154,6 +154,6 @@ Pages call the same services as REST and contain no rules.
 
 - [x] **9.1 Beneficiary change end to end,** including a version conflict.
   Finished when: the instance ends as `CONFLICT` and the newer record is untouched.
-- [ ] **9.2 README and demo video.**
+- [ ] **9.2 README and demo video.** The README is written. The video is Shreyas's.
 
 **Milestone done when:** someone who has never seen the project runs the service from the README.

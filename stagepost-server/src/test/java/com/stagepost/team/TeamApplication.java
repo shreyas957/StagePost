@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -39,8 +40,9 @@ public class TeamApplication {
 		return application.run(args);
 	}
 
-	/** The login by headers, which only the server's tests know. */
+	/** The login by headers, which only the server's tests know. Without it, the SDK gets real tokens. */
 	@Bean
+	@ConditionalOnProperty("team.oauth-client-id")
 	ServiceLogin serviceLogin(@Value("${team.oauth-client-id}") String clientId) {
 		return headers -> headers.set("X-Dev-Client", clientId);
 	}

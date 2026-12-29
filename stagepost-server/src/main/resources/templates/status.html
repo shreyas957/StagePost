@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Status', ~{::section})}">
+<body>
+<section>
+	<p class="note">Where every record is, without what is in it.</p>
+	<p class="empty" th:if="${records.isEmpty()}">There are no records yet.</p>
+	<div class="wide" th:unless="${records.isEmpty()}">
+		<table>
+			<thead>
+			<tr>
+				<th>ID</th>
+				<th>Workflow</th>
+				<th>State</th>
+				<th>Status</th>
+				<th>There for</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="found : ${records}">
+				<td class="id" th:text="${found.id()}"></td>
+				<td th:text="${found.workflow()}"></td>
+				<td th:text="${found.state()}"></td>
+				<td><th:block th:replace="~{lists :: status(${found.status()}, ${found.errorCode()})}"></th:block></td>
+				<td th:text="${found.since()}"></td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+	<p class="note" th:if="${records.size() >= limit}" th:text="|The list ends after ${limit} records.|"></p>
+</section>
+</body>
+</html>
