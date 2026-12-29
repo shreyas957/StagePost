@@ -1,0 +1,59 @@
+workflow: loan-application
+recordType: loan
+start: document-check
+
+fields:
+  amount:    { type: number, required: true }
+  country:   { type: string, required: true }
+  riskScore: { type: number }
+
+states:
+  document-check:
+    type: TASK
+    role: LOAN_OFFICER
+    notBy: [STARTER]
+    actions:
+      accept:  { to: credit-review }
+      ask:     { to: customer-reply, comment: required }
+      decline: { to: declined, comment: required }
+
+  customer-reply:
+    type: TASK
+    role: STARTER
+    edit: [amount]
+    actions:
+      resubmit: { to: document-check }
+
+  credit-review:
+    type: TASK
+    role: CREDIT_ANALYST
+    edit: [riskScore]
+    actions:
+      done: { to: size-check, requires: [riskScore] }
+
+  size-check:
+    type: CHOICE
+    choose:
+      - when: "record.amount > 500000 || record.riskScore > 70"
+        to: committee
+    otherwise: manager-approval
+
+  manager-approval:
+    type: TASK
+    role: LOAN_MANAGER
+    notBy: [STARTER, credit-review]
+    actions:
+      approve: { to: approved }
+      decline: { to: declined, comment: required }
+
+  committee:
+    type: TASK
+    role: LOAN_COMMITTEE
+    notBy: [STARTER, credit-review]
+    notify: true
+    actions:
+      approve: { to: approved, people: 2 }
+      decline: { to: declined, comment: required }
+
+  approved: { type: END, deliver: true }
+  declined: { type: END, deliver: false }

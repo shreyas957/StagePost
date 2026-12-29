@@ -206,6 +206,50 @@ class WorkflowEngineTests {
 		assertEquals("ordered", record.state);
 	}
 
+	// The loan example
+
+	@Test
+	void loanGoesThroughAskAndResubmitToTheCommittee() {
+		Running loan = start("loan-application", Map.of("amount", 400000, "country", "SG", "product", "HOME"));
+		loan.act("ben:LOAN_OFFICER", "ask", Map.of(), "Is the amount right?");
+		assertEquals("customer-reply", loan.state);
+		loan.act("starter:LOAN_OFFICER", "resubmit", Map.of("amount", 620000), null);
+		assertEquals("document-check", loan.state);
+		loan.act("ben:LOAN_OFFICER", "accept");
+		MoveOutcome review = loan.act("cleo:CREDIT_ANALYST", "done", Map.of("riskScore", 42), null);
+		assertEquals(List.of(new EnteredVisit(5, "size-check"), new EnteredVisit(6, "committee")), review.entered());
+
+		loan.refused(RefusalReason.NOT_ALLOWED_HERE, "cleo:LOAN_COMMITTEE", "approve");
+		loan.act("dana:LOAN_COMMITTEE", "approve");
+		assertEquals("committee", loan.state);
+		assertTrue(loan.act("eli:LOAN_COMMITTEE", "approve").deliver());
+		assertEquals("approved", loan.state);
+		assertEquals(Map.of("amount", 620000, "country", "SG", "product", "HOME", "riskScore", 42), loan.data);
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "500000, 70, manager-approval", "500001, 1, committee", "1000, 71, committee" })
+	void loanSizeAndRiskDecideWhoApproves(int amount, int riskScore, String state) {
+		Running loan = start("loan-application", Map.of("amount", amount, "country", "SG"));
+		loan.act("ben:LOAN_OFFICER", "accept");
+		loan.act("cleo:CREDIT_ANALYST", "done", Map.of("riskScore", riskScore), null);
+		assertEquals(state, loan.state);
+	}
+
+	// What a person is offered
+
+	@Test
+	void offersActionsOnlyToPeopleWhoMayAct() {
+		Running record = atBoard();
+		record.act("bea:BOARD", "approve");
+
+		assertEquals(List.of("approve 1/2", "back 0/2", "decline 0/1"), record.offered("bob:BOARD").stream().sorted().toList());
+		assertEquals(List.of(), record.offered("bea:BOARD"));
+		assertEquals(List.of(), record.offered("bob:MANAGER"));
+		record.act("bob:BOARD", "approve");
+		assertEquals(List.of(), record.offered("ben:BOARD"));
+	}
+
 	// Refusals of a task
 
 	@Test
@@ -353,6 +397,14 @@ class WorkflowEngineTests {
 					() -> act(person, action, changes, comment));
 			assertEquals(reason, refusal.reason());
 			return refusal;
+		}
+
+		List<String> offered(String person) {
+			String[] parts = person.split(":", 2);
+			return engine.offer(definition, view(), parts[0], Set.of(parts[1]))
+				.stream()
+				.map(offer -> offer.action().name() + " " + offer.peopleSoFar() + "/" + offer.action().people())
+				.toList();
 		}
 
 		private InstanceView view() {

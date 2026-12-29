@@ -24,7 +24,7 @@ class WorkflowCheckerTests {
 	private final WorkflowChecker checker = new WorkflowChecker();
 
 	@ParameterizedTest
-	@ValueSource(strings = { "beneficiary-change", "purchase-request" })
+	@ValueSource(strings = { "beneficiary-change", "purchase-request", "loan-application" })
 	void acceptsWithoutWarnings(String name) {
 		assertEquals(new CheckResult(List.of(), List.of()), checker.check(TestFiles.workflow(name), name));
 	}

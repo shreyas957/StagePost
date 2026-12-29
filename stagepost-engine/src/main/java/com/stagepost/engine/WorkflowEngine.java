@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.stagepost.engine.condition.ConditionEvaluator;
 import com.stagepost.engine.definition.StateDefinition;
@@ -20,6 +21,7 @@ import com.stagepost.engine.move.Fields;
 import com.stagepost.engine.move.InstanceView;
 import com.stagepost.engine.move.MoveOutcome;
 import com.stagepost.engine.move.MoveRefusedException;
+import com.stagepost.engine.move.OfferedAction;
 import com.stagepost.engine.move.RefusalReason;
 import com.stagepost.engine.move.Starter;
 
@@ -85,6 +87,26 @@ public class WorkflowEngine {
 			return new MoveOutcome(result.newData(), List.of(), instance.state(), instance.visit(), false, false);
 		}
 		return enter(definition, instance, result.next(), result.newData());
+	}
+
+	/** The actions this person can take in the current state now; empty if someone else must act. */
+	public List<OfferedAction> offer(WorkflowDefinition definition, InstanceView instance, String personId,
+			Set<String> roles) {
+		StateDefinition state = definition.state(instance.state());
+		if (state.type() != StateType.TASK) {
+			return List.of();
+		}
+		try {
+			TaskHandler.checkPerson(state, instance, personId, roles);
+		}
+		catch (MoveRefusedException ex) {
+			return List.of();
+		}
+		return state.actions()
+			.values()
+			.stream()
+			.map(action -> new OfferedAction(action, TaskHandler.peopleSoFar(action, instance)))
+			.toList();
 	}
 
 	private MoveOutcome enter(WorkflowDefinition definition, InstanceView instance, String first,

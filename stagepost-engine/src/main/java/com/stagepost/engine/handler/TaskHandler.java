@@ -3,6 +3,7 @@ package com.stagepost.engine.handler;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import com.stagepost.engine.definition.ActionDefinition;
@@ -42,16 +43,16 @@ public class TaskHandler implements StateHandler {
 		if (action == null) {
 			throw new MoveRefusedException(RefusalReason.UNKNOWN_ACTION, "This state has no such action");
 		}
-		checkPerson(state, instance, request);
+		checkPerson(state, instance, request.actorId(), request.roles());
 		Map<String, Object> newData = change(definition, state, instance, request);
 		checkRequired(action, newData == null ? instance.data() : newData, request);
 		return new MoveResult(enoughPeople(action, instance) ? action.to() : null, newData);
 	}
 
-	private static void checkPerson(StateDefinition state, InstanceView instance, ActionRequest request) {
-		String person = request.actorId();
+	/** @throws MoveRefusedException if this person can take no action at all here */
+	public static void checkPerson(StateDefinition state, InstanceView instance, String person, Set<String> roles) {
 		boolean isStarter = person.equals(instance.starter().id());
-		if (state.role().equals(WorkflowDefinition.STARTER) ? !isStarter : !request.roles().contains(state.role())) {
+		if (state.role().equals(WorkflowDefinition.STARTER) ? !isStarter : !roles.contains(state.role())) {
 			throw new MoveRefusedException(RefusalReason.ROLE_MISSING, "This state needs the role " + state.role());
 		}
 		boolean actedInNamedState = instance.actions()
@@ -92,9 +93,13 @@ public class TaskHandler implements StateHandler {
 		}
 	}
 
-	/** Nobody acts twice in a visit, so earlier actions are always from different people. */
 	private static boolean enoughPeople(ActionDefinition action, InstanceView instance) {
-		return inThisVisit(instance).filter(past -> past.action().equals(action.name())).count() + 1 >= action.people();
+		return peopleSoFar(action, instance) + 1 >= action.people();
+	}
+
+	/** Nobody acts twice in a visit, so earlier actions are always from different people. */
+	public static int peopleSoFar(ActionDefinition action, InstanceView instance) {
+		return (int) inThisVisit(instance).filter(past -> past.action().equals(action.name())).count();
 	}
 
 	private static Stream<PastAction> inThisVisit(InstanceView instance) {
