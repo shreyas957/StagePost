@@ -207,6 +207,8 @@ JexlEngine engine = new JexlBuilder()
 | | `AckTimeoutJob` | Finds deliveries without an acknowledgement, every minute |
 | `audit` | `AuditWriter` | Adds one row to the instance's chain |
 | `security` | `Caller`, `CurrentCaller`, `AccessRules` | Who is calling, and what they may see |
+| | `SecurityConfiguration`, `LoginConfiguration` | Login for the API and for the pages |
+| | `BearerTokenReader`, `ClaimsReader` | A token to a `Caller` |
 | `web` | `InstanceController`, `InboxController`, `WorkflowController`, `ClientController` | REST |
 | | `ProblemHandler` | Exceptions to `application/problem+json` |
 | | page controllers | Inbox pages, milestone 8 |
@@ -236,13 +238,17 @@ public interface CurrentCaller {
 - Until real login exists, the normal application refuses every request with 401.
 - Rules such as role, `notBy` and "admin sees no data" are written and tested from milestone 3. Milestone 6 only changes where `Caller` comes from. Nobody should use the service with real people before that.
 
-From milestone 6, a person's ID is the token's `sub` claim, everywhere: in the login, in `starterId` and in `actor_id`. If the calling service sends anything else, such as an email, `notBy: [STARTER]` silently stops working.
+From milestone 6, a person's ID is the token's `sub` claim (or the one in `stagepost.security.person-id-claim`), everywhere: in the login, in `starterId` and in `actor_id`. If the calling service sends anything else, such as an email, `notBy: [STARTER]` silently stops working.
 
 ### Login from milestone 6
 
 - **Standards only.** People sign in with OpenID Connect, calling services use OAuth2 client credentials, and the server checks signed tokens (JWT). Keycloak is used for development. Other providers that follow these standards, such as Okta or Microsoft Entra ID, should need different settings but no different code.
 - **Roles are used as they are.** They already exist in the provider. StagePost never creates, renames or stores a person's roles. It compares the names in the token with `role` in the workflow file exactly, including capital letters.
 - **The place of the roles is a setting,** because every provider puts them somewhere else in the token. Keycloak uses `realm_access.roles` by default, others often a top-level `roles` or `groups`.
+- **On pages, roles come from the ID token or the provider's user info,** because those are meant for the application a person signs in to. The access token is only for the API.
+- **A calling service is recognised by its OAuth client ID.** If the client that asked for the token is registered in StagePost, the caller is that service. Otherwise it is a person.
+- **The provider may be down when the server starts.** Its addresses and keys are read when they are first needed.
+- What to configure, in the provider and in StagePost, is in [login-setup.md](login-setup.md).
 
 ### Who may see what
 
@@ -330,17 +336,29 @@ The 256 KB limit is measured on the UTF-8 JSON of `data`, and separately on `pre
 
 ## SDK
 
+How a team uses it is in [sdk-guide.md](sdk-guide.md). Packages under `com.stagepost.sdk`; a team uses the first three:
+
+| Package | Holds |
+| --- | --- |
+| `start` | Starting a workflow |
+| `receive` | The annotations and what the team's methods get |
+| `login` | How the application signs in, and who the current person is |
+| `handler`, `delivery`, `listener`, `retry`, `json`, `config` | Internal |
+
 | Class | Job |
 | --- | --- |
 | `Workflows` | `start(WorkflowStart)` |
 | `WorkflowStart`, `DeliveredRecord<T>`, `StateEvent`, `EndedEvent` | What the team's code sees |
 | `@OnDelivered`, `@OnState`, `@OnEnded` | Mark the team's methods |
 | `HandlerRegistry` | Finds those methods at startup. Two `@OnDelivered` methods for one workflow stop the application from starting |
-| `EventListener` | Reads events, one at a time per partition |
+| `EventContainer`, `EventListener` | Read events, one at a time per partition |
 | `DeliveryHandler` | `workflow_inbox`, the team's method and the outcome, in one transaction |
 | `AckSender` | Sends the acknowledgement after the commit |
+| `StartFailedException` | A start that was refused, with its `ErrorCode`, or that got no answer |
+| `StartupCheck` | Stops the application if `workflow_inbox` is missing or its transactions do not cover it |
 | `StarterIdProvider` | Reads the person's ID from the current login; the team can replace it |
-| `StagePostProperties` | `stagepost.url`, `stagepost.client-key`, later the client ID and secret |
+| `ServiceLogin` | Adds the application's own login to each call; the team can replace it. The default uses OAuth2 client credentials with Spring's own settings, under the registration name `stagepost` |
+| `StagePostProperties` | The `stagepost.*` settings |
 
 Cases the base doc does not cover:
 
@@ -350,8 +368,10 @@ Cases the base doc does not cover:
 | The data does not fit the team's class | Reports `FAILED` with `BAD_DATA`, without retrying |
 | `@OnState` or `@OnEnded` keeps failing | Retries like a save, then logs it and moves on. Nothing waits for these |
 | `start` is called with no person signed in | Fails with a clear message, unless the code sets the starter itself |
+| An event cannot be read | Logs its position and skips it, so it does not block the topic. A delivery then ends as `NO_ACK` and can be retried |
+| The database or Kafka is down | The event stays unread and is handled again until it works |
 
-`errorCode` is always a short code made of capital letters, digits and `_`, at most 64 characters. The exception's message is never sent.
+`errorCode` is always a short code made of capital letters, digits and `_`, at most 64 characters. For a failed method it is made from the exception's type, such as `QUERY_TIMEOUT`. The exception's message is never sent or logged.
 
 ## Settings
 
@@ -361,7 +381,10 @@ Limits are defaults and can be changed in `application.properties`.
 | --- | --- | --- |
 | `stagepost.record.max-size` | `256KB` | Server. Must stay well below Kafka's message limit (1 MB by default) |
 | `stagepost.delivery.ack-timeout` | `15m` | Server |
-| `stagepost.security.roles-claim` | None, must be set | Server, from milestone 6. Path of the role list in the token, such as `realm_access.roles` |
+| `stagepost.security.roles-claim` | None, must be set. `application.properties` has Keycloak's | Server, from milestone 6. Path of the role list in the token, such as `realm_access.roles` |
+| `stagepost.security.admin-role` | `STAGEPOST_ADMIN` | Server. The provider's role for StagePost's admins |
+| `stagepost.security.person-id-claim` | `sub` | Server. For providers whose `sub` differs per application. The SDK needs the same value |
+| `stagepost.security.client-id-claim` | `azp` | Server. Where an access token names the OAuth client |
 | `stagepost.save-retries` | `3` | SDK, so in the team's application |
 
 ## Choices made in these docs

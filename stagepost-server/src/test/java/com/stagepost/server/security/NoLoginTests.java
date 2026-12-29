@@ -32,7 +32,7 @@ class NoLoginTests {
 
 	@Test
 	void testHeadersAreIgnored() {
-		MvcTestResult result = mvc.get().uri("/sample").header("X-Dev-User", "user-01").exchange();
+		MvcTestResult result = mvc.get().uri("/api/sample").header("X-Dev-User", "user-01").exchange();
 		assertThat(result).hasStatus(401).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
 		assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ErrorCode.NOT_SIGNED_IN.name());
 	}
@@ -40,7 +40,7 @@ class NoLoginTests {
 	@RestController
 	static class SampleController {
 
-		@GetMapping("/sample")
+		@GetMapping("/api/sample")
 		void sample() {
 		}
 

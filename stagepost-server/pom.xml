@@ -79,6 +79,12 @@
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- only for the lending application in the tests -->
+		<dependency>
+			<groupId>com.stagepost</groupId>
+			<artifactId>stagepost-spring-boot-starter</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway-test</artifactId>
@@ -147,6 +153,18 @@
 	</dependencies>
 
 	<build>
+		<testResources>
+			<testResource>
+				<directory>src/test/resources</directory>
+			</testResource>
+			<!-- the example workflow files -->
+			<testResource>
+				<directory>../stagepost-engine/src/test/resources</directory>
+				<includes>
+					<include>workflows/*</include>
+				</includes>
+			</testResource>
+		</testResources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

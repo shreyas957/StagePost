@@ -72,6 +72,7 @@ Recommended for v1: the admin checks the role names when publishing, and teams u
 **15. How does the server know that a token belongs to a calling service and not to a person?**
 OAuth2 has no standard field that says so in every provider's tokens.
 Recommended: a token is a calling service's when its client ID is registered in StagePost (`oauth_client_id`). Each team then needs a separate OAuth client for its service, not the one its people sign in with.
+**Built 2026-12-29:** as recommended, while completing V1. Shreyas was not asked separately and can still change it. A token without a client ID is refused.
 
 ## Needed before the pages (milestone 8)
 

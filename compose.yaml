@@ -31,5 +31,26 @@ services:
       timeout: 10s
       retries: 20
 
+  keycloak:
+    image: 'keycloak/keycloak:26.8.4'
+    command: ['start-dev', '--import-realm']
+    environment:
+      # Development passwords. The admin console is at http://localhost:8180/admin.
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: secret
+      # the address in every token, whoever asks for it
+      KC_HOSTNAME: 'http://localhost:8180'
+      KC_HEALTH_ENABLED: 'true'
+    ports:
+      - '127.0.0.1:8180:8080'
+    volumes:
+      # Read when the container is created: test people, roles and clients.
+      - ./stagepost-server/src/test/resources/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ['CMD-SHELL', "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep -q 'HTTP/1.0 200'; } 0<>/dev/tcp/localhost/9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
 volumes:
   postgres-data:

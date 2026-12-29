@@ -1,17 +1,33 @@
 package com.stagepost.server.security;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * Every request needs a login. There is no way to log in yet, so the server refuses everything until
- * milestone 6; tests add their own login.
+ * Every request needs a login. The API accepts only tokens and keeps no session; pages use a login in
+ * the browser, a session and CSRF protection.
  *
  * <p>Created: 2026-12-29
  *
@@ -19,20 +35,72 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
  * @since 0.0.1
  */
 @Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(SecuritySettings.class)
+@Import({ LoginProviderConfiguration.class, LoginConfiguration.class, ClaimsReader.class, BearerTokenReader.class })
 class SecurityConfiguration {
 
-    // The resolver passes both errors to ProblemHandler, so they look like all other errors.
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
-        return http.authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
-                .exceptionHandling(handling -> handling
-                        .authenticationEntryPoint((request, response, ex) -> errors.resolveException(request, response, null, ex))
-                        .accessDeniedHandler((request, response, ex) -> errors.resolveException(request, response, null, ex)))
-                // Without a session or cookie there is nothing for a CSRF attack to use.
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(AbstractHttpConfigurer::disable)
-                .build();
-    }
+	/** The name of the provider under {@code spring.security.oauth2.client.registration}. */
+	private static final String REGISTRATION = "stagepost";
+
+	private static final Logger log = LoggerFactory.getLogger(SecurityConfiguration.class);
+
+	// The resolver passes both errors to ProblemHandler, so they look like all other errors.
+	@Bean
+	@Order(1)
+	SecurityFilterChain apiSecurity(HttpSecurity http, BearerTokenReader tokens,
+			@Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
+		BearerTokenAuthenticationEntryPoint standardHeader = new BearerTokenAuthenticationEntryPoint();
+		AuthenticationEntryPoint notSignedIn = (request, response, ex) -> {
+			standardHeader.commence(request, response, ex);
+			errors.resolveException(request, response, null, ex);
+		};
+		AccessDeniedHandler notPermitted = (request, response, ex) -> errors.resolveException(request, response, null,
+				ex);
+		// The second address describes the API for OAuth2 clients (RFC 9728). Every 401 answer names it.
+		return http.securityMatcher("/api/**", "/.well-known/oauth-protected-resource/**")
+			.authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+			.oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(tokens::read))
+				.authenticationEntryPoint(notSignedIn)
+				.accessDeniedHandler(notPermitted))
+			.exceptionHandling(
+					handling -> handling.authenticationEntryPoint(notSignedIn).accessDeniedHandler(notPermitted))
+			// Without a session or cookie there is nothing for a CSRF attack to use.
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.csrf(AbstractHttpConfigurer::disable)
+			.build();
+	}
+
+	@Bean
+	@Order(2)
+	SecurityFilterChain pageSecurity(HttpSecurity http, ClientRegistrationRepository registrations,
+			OidcUserService people) {
+		// Signing out here also signs out at the provider. Otherwise the next click would sign in again.
+		OidcClientInitiatedLogoutSuccessHandler signOut = new OidcClientInitiatedLogoutSuccessHandler(registrations);
+		signOut.setPostLogoutRedirectUri("{baseUrl}/");
+		return http
+			.authorizeHttpRequests(requests -> requests
+				.requestMatchers("/error", "/css/**", "/js/**", "/images/**", "/favicon.ico")
+				.permitAll()
+				.anyRequest()
+				.authenticated())
+			.oauth2Login(login -> login
+				// There is one provider, so go there directly instead of showing a list.
+				.loginPage("/oauth2/authorization/" + REGISTRATION)
+				.userInfoEndpoint(userInfo -> userInfo.oidcUserService(people))
+				.authorizedClientRepository(new HttpSessionOAuth2AuthorizedClientRepository())
+				.failureHandler(loginFailed()))
+			.logout(logout -> logout.logoutSuccessHandler(signOut))
+			.build();
+	}
+
+	// Going back to the login page would try again without end.
+	private static AuthenticationFailureHandler loginFailed() {
+		return (request, response, ex) -> {
+			String reason = (ex instanceof OAuth2AuthenticationException oauth2) ? oauth2.getError().getErrorCode()
+					: ex.getClass().getSimpleName();
+			log.warn("Login failed: {}", reason);
+			response.sendError(HttpStatus.UNAUTHORIZED.value());
+		};
+	}
 
 }

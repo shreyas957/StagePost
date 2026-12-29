@@ -1,17 +1,19 @@
 package com.stagepost.server.security;
 
+import java.io.Serializable;
 import java.util.Set;
 
 /**
  * Who sent the current request. Roles are the names from the login, unchanged; StagePost does not
- * manage them.
+ * manage them. Serializable because it is part of the browser session.
  *
  * <p>Created: 2026-12-29
  *
  * @author Shreyas
  * @since 0.0.1
  */
-public record Caller(String id, CallerType type, Set<String> roles, String oauthClientId) {
+public record Caller(String id, CallerType type, Set<String> roles, String oauthClientId)
+		implements Serializable {
 
 	public Caller {
 		roles = Set.copyOf(roles);

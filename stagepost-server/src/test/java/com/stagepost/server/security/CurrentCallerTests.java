@@ -37,7 +37,7 @@ class CurrentCallerTests {
 
 	@Test
 	void personWithRoles() {
-		assertThat(mvc.post().uri("/caller").header("X-Dev-User", "user-officer-01")
+		assertThat(mvc.post().uri("/api/caller").header("X-Dev-User", "user-officer-01")
 			.header("X-Dev-Roles", "LOAN_OFFICER, loan-viewer")).hasStatusOk();
 		assertThat(controller.caller)
 			.isEqualTo(new Caller("user-officer-01", CallerType.PERSON, Set.of("LOAN_OFFICER", "loan-viewer"), null));
@@ -45,13 +45,13 @@ class CurrentCallerTests {
 
 	@Test
 	void personWithoutRoles() {
-		assertThat(mvc.post().uri("/caller").header("X-Dev-User", "user-01")).hasStatusOk();
+		assertThat(mvc.post().uri("/api/caller").header("X-Dev-User", "user-01")).hasStatusOk();
 		assertThat(controller.caller).isEqualTo(new Caller("user-01", CallerType.PERSON, Set.of(), null));
 	}
 
 	@Test
 	void applicationNeverHasRoles() {
-		assertThat(mvc.post().uri("/caller").header("X-Dev-Client", "lending-app")
+		assertThat(mvc.post().uri("/api/caller").header("X-Dev-Client", "lending-app")
 			.header("X-Dev-Roles", "LOAN_OFFICER")).hasStatusOk();
 		assertThat(controller.caller)
 			.isEqualTo(new Caller("lending-app", CallerType.CLIENT, Set.of(), "lending-app"));
@@ -59,17 +59,17 @@ class CurrentCallerTests {
 
 	@Test
 	void nobody() {
-		assertNotSignedIn(mvc.post().uri("/caller").exchange());
+		assertNotSignedIn(mvc.post().uri("/api/caller").exchange());
 	}
 
 	@Test
 	void rolesWithoutAUser() {
-		assertNotSignedIn(mvc.post().uri("/caller").header("X-Dev-Roles", "LOAN_OFFICER").exchange());
+		assertNotSignedIn(mvc.post().uri("/api/caller").header("X-Dev-Roles", "LOAN_OFFICER").exchange());
 	}
 
 	@Test
 	void userAndApplicationTogether() {
-		assertNotSignedIn(mvc.post().uri("/caller").header("X-Dev-User", "user-01")
+		assertNotSignedIn(mvc.post().uri("/api/caller").header("X-Dev-User", "user-01")
 			.header("X-Dev-Client", "lending-app").exchange());
 	}
 
@@ -89,7 +89,7 @@ class CurrentCallerTests {
 			this.currentCaller = currentCaller;
 		}
 
-		@PostMapping("/caller")
+		@PostMapping("/api/caller")
 		void remember() {
 			caller = currentCaller.get();
 		}
