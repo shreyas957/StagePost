@@ -3,6 +3,7 @@ package com.stagepost.server.security;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -38,6 +39,15 @@ public final class KeycloakContainers {
 			.waitingFor(Wait.forHttp("/realms/stagepost").forPort(8080));
 		keycloak.setPortBindings(List.of(keycloakPort + ":8080"));
 		return keycloak;
+	}
+
+	public static int freePort() {
+		try (ServerSocket socket = new ServerSocket(0)) {
+			return socket.getLocalPort();
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException(ex);
+		}
 	}
 
 	private static String realm(int serverPort) {

@@ -1,9 +1,7 @@
 package com.stagepost.server.security;
 
-import java.io.IOException;
 import java.net.CookieHandler;
 import java.net.HttpCookie;
-import java.net.ServerSocket;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -58,9 +56,9 @@ import static org.mockito.Mockito.mock;
 		properties = "spring.docker.compose.enabled=false")
 class KeycloakLoginIT {
 
-	private static final int KEYCLOAK_PORT = freePort();
+	private static final int KEYCLOAK_PORT = KeycloakContainers.freePort();
 
-	private static final int SERVER_PORT = freePort();
+	private static final int SERVER_PORT = KeycloakContainers.freePort();
 
 	private static final String KEYCLOAK = "http://localhost:" + KEYCLOAK_PORT;
 
@@ -166,15 +164,6 @@ class KeycloakLoginIT {
 			.header("Accept", "text/html")
 			.POST(BodyPublishers.ofString(body))
 			.build(), BodyHandlers.ofString());
-	}
-
-	private static int freePort() {
-		try (ServerSocket socket = new ServerSocket(0)) {
-			return socket.getLocalPort();
-		}
-		catch (IOException ex) {
-			throw new IllegalStateException(ex);
-		}
 	}
 
 	/**

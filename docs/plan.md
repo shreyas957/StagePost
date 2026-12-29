@@ -89,7 +89,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
   Finished when: a start that times out is repeated with the same key.
 - [x] **4.5 SDK: receive.** `@OnDelivered`, `@OnEnded`, `workflow_inbox` with its shipped SQL file and startup check, acknowledgement after the commit.
   Finished when: the save and the `workflow_inbox` row commit or roll back together, and the same delivery sent twice is saved once.
-- [ ] **4.6 Server and SDK together.** A small lending application with its own database, in the server's tests. The server uses the SDK there as a test-only dependency, so the SDK still depends on `stagepost-api` alone.
+- [x] **4.6 Server and SDK together.** A small lending application with its own database, in the server's tests. The server uses the SDK there as a test-only dependency, so the SDK still depends on `stagepost-api` alone.
 
 **Milestone done when:** an approved loan is a row in the test lending database, and the instance is `DELIVERED`.
 
@@ -101,7 +101,7 @@ Plain Java. No database, Spring or Kafka in this milestone.
   Finished when: with a short limit in tests, `NO_ACK` and then a late `SAVED` gives `DELIVERED`. While Kafka is down, no timeout happens.
 - [x] **5.3 Retry and close.**
   Finished when: the starter and the admin are refused, `NO_ACK` cannot be closed, and closing sends `ENDED`.
-- [ ] **5.4 Break things on purpose.** Kafka stopped at the last approval, the application killed after its commit, the same delivery sent 10 times.
+- [x] **5.4 Break things on purpose.** Kafka stopped at the last approval, the application killed after its commit, the same delivery sent 10 times.
   Finished when: there is exactly one saved row each time.
 
 **Milestone done when:** every "Safe delivery" test in the base doc passes.
@@ -129,7 +129,7 @@ This is where real login comes in: OpenID Connect for people, OAuth2 client cred
   Finished when: the uploader cannot publish, and all problems in a file come back in one answer.
 - [x] **7.2 Warnings accepted with a reason.**
   Finished when: publishing without a reason is refused.
-- [ ] **7.3 Events for chosen states.** `notify: true` sends `STATE_ENTERED`; SDK `@OnState`.
+- [x] **7.3 Events for chosen states.** `notify: true` sends `STATE_ENTERED`; SDK `@OnState`.
   Finished when: the test lending application hears about `committee`.
 - [x] **7.4 Running instances keep their version.**
   Finished when: a loan started on version 1 finishes by version 1's rules after version 2 is published.
@@ -152,7 +152,7 @@ Pages call the same services as REST and contain no rules.
 
 ## 9. Release
 
-- [ ] **9.1 Beneficiary change end to end,** including a version conflict.
+- [x] **9.1 Beneficiary change end to end,** including a version conflict.
   Finished when: the instance ends as `CONFLICT` and the newer record is untouched.
 - [ ] **9.2 README and demo video.**
 
