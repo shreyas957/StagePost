@@ -224,5 +224,6 @@ flowchart LR
 ```
 
 - `/api/**` accepts bearer tokens only and has no session. Pages use a session and CSRF protection.
-- The token's issuer, expiry and audience are all checked. Without the audience check, a token made for another application would work here.
+- The token's signature, issuer, expiry and audience are all checked. Without the audience check, a token made for another application would work here.
 - A token from a calling service becomes a `Caller` of type `CLIENT` with no roles, so it can never take an action.
+- A person's roles come from the place in the token named by `stagepost.security.roles-claim` and are used unchanged.

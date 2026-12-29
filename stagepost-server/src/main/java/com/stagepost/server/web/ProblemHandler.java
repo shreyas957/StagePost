@@ -31,10 +31,18 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(ProblemHandler.class);
 
-	// Spring Security answers these itself, but only if they get past the handler below.
-	@ExceptionHandler({ AuthenticationException.class, AccessDeniedException.class })
-	void leaveToSpringSecurity(RuntimeException ex) {
-		throw ex;
+	@ExceptionHandler
+	ResponseEntity<Object> handleNotSignedIn(AuthenticationException ex, WebRequest request) {
+		HttpStatus status = HttpStatus.UNAUTHORIZED;
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "No valid login");
+		return handleExceptionInternal(ex, problem, new HttpHeaders(), status, request);
+	}
+
+	@ExceptionHandler
+	ResponseEntity<Object> handleNotPermitted(AccessDeniedException ex, WebRequest request) {
+		HttpStatus status = HttpStatus.FORBIDDEN;
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Not permitted");
+		return handleExceptionInternal(ex, problem, new HttpHeaders(), status, request);
 	}
 
 	@ExceptionHandler
@@ -76,6 +84,8 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
 			return ErrorCode.INTERNAL_ERROR;
 		}
 		return switch (status.value()) {
+			case 401 -> ErrorCode.NOT_SIGNED_IN;
+			case 403 -> ErrorCode.NOT_PERMITTED;
 			case 404 -> ErrorCode.NOT_FOUND;
 			case 413 -> ErrorCode.DATA_TOO_LARGE;
 			default -> ErrorCode.BAD_REQUEST;

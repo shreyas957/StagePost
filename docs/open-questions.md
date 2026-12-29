@@ -64,6 +64,10 @@ Roles come from the login token without a team. If two teams both use `MANAGER`,
 Recommended for v1: the admin checks the role names when publishing, and teams use a prefix such as `LENDING_MANAGER`. The alternative is that the service requires the prefix, which is safer but makes every workflow file longer.
 **Decided 2026-12-29:** the admin checks when publishing. Shreyas added: many people can hold the same role, and any of them can approve.
 
+**15. How does the server know that a token belongs to a calling service and not to a person?**
+OAuth2 has no standard field that says so in every provider's tokens.
+Recommended: a token is a calling service's when its client ID is registered in StagePost (`oauth_client_id`). Each team then needs a separate OAuth client for its service, not the one its people sign in with.
+
 ## Needed before the pages (milestone 8)
 
 **11. Which record fields do the lists show?**

@@ -24,7 +24,7 @@ flowchart LR
     end
     db[(PostgreSQL)]
     kafka[[Kafka]]
-    idp[Login provider<br/>Keycloak, added in milestone 6]
+    idp[Login provider, OpenID Connect<br/>added in milestone 6]
 
     code --> sdk
     sdk -- "start (REST)" --> rest
@@ -197,7 +197,7 @@ Repository classes (`JdbcInstanceRepository` and so on) sit in the package that 
 
 ### Who is calling
 
-Everything that needs to know the caller asks one small interface, so no rule depends on Keycloak.
+Everything that needs to know the caller asks one small interface, so no rule depends on how people log in.
 
 ```java
 public record Caller(String id, CallerType type, Set<String> roles, String oauthClientId) {}
@@ -219,6 +219,12 @@ public interface CurrentCaller {
 - Rules such as role, `notBy` and "admin sees no data" are written and tested from milestone 3. Milestone 6 only changes where `Caller` comes from. Nobody should use the service with real people before that.
 
 From milestone 6, a person's ID is the token's `sub` claim, everywhere: in the login, in `starterId` and in `actor_id`. If the calling service sends anything else, such as an email, `notBy: [STARTER]` silently stops working.
+
+### Login from milestone 6
+
+- **Standards only.** People sign in with OpenID Connect, calling services use OAuth2 client credentials, and the server checks signed tokens (JWT). Keycloak is used for development. Other providers that follow these standards, such as Okta or Microsoft Entra ID, should need different settings but no different code.
+- **Roles are used as they are.** They already exist in the provider. StagePost never creates, renames or stores a person's roles. It compares the names in the token with `role` in the workflow file exactly, including capital letters.
+- **The place of the roles is a setting,** because every provider puts them somewhere else in the token. Keycloak uses `realm_access.roles` by default, others often a top-level `roles` or `groups`.
 
 ### Who may see what
 
@@ -337,6 +343,7 @@ Limits are defaults and can be changed in `application.properties`.
 | --- | --- | --- |
 | `stagepost.record.max-size` | `256KB` | Server. Must stay well below Kafka's message limit (1 MB by default) |
 | `stagepost.delivery.ack-timeout` | `15m` | Server |
+| `stagepost.security.roles-claim` | None, must be set | Server, from milestone 6. Path of the role list in the token, such as `realm_access.roles` |
 | `stagepost.save-retries` | `3` | SDK, so in the team's application |
 
 ## Choices made in these docs

@@ -81,8 +81,8 @@ class ProblemHandlerTests {
 	}
 
 	@Test
-	void accessDeniedIsLeftToSpringSecurity() {
-		assertThat(mvc.get().uri("/denied")).hasStatus(403);
+	void accessDenied() {
+		assertProblem(mvc.get().uri("/denied").exchange(), 403, ErrorCode.NOT_PERMITTED);
 	}
 
 	private MvcTestResult post(String body) {

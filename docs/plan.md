@@ -29,7 +29,7 @@ If time runs short, stop after milestone 6. The base doc says 5, but without log
   Finished when: the server starts against Compose, with Flyway and the application connected as different users. The startup test was removed at Shreyas's request; ask before adding it back.
 - [x] **1.4 Error answers.** `ErrorCode` in `stagepost-api`, `ProblemHandler` in the server.
   Finished when: an unknown path and a broken body both answer `application/problem+json` with a `code`.
-- [ ] **1.5 Who is calling.** `Caller`, `CallerType` and `CurrentCaller`. In `src/test` only: a filter that reads `X-Dev-User`, `X-Dev-Roles` and `X-Dev-Client`, used by `TestStagePostServerApplication`.
+- [x] **1.5 Who is calling.** `Caller`, `CallerType` and `CurrentCaller`. In `src/test` only: a filter that reads `X-Dev-User`, `X-Dev-Roles` and `X-Dev-Client`, used by `TestStagePostServerApplication`.
   Finished when: a test shows the right `Caller` with headers and `NOT_SIGNED_IN` without them, and the built jar does not contain the filter.
 
 **Milestone done when:** a caller with test headers reaches a protected endpoint, and one without gets 401.
@@ -106,12 +106,12 @@ Plain Java. No database, Spring or Kafka in this milestone.
 
 ## 6. Login
 
-This is where Keycloak comes in.
+This is where real login comes in: OpenID Connect for people, OAuth2 client credentials for calling services. Keycloak is only the provider for development. Any provider that issues standard signed tokens (JWT) should work by changing settings, so no code may be specific to Keycloak. Roles already exist in the provider; StagePost reads them from the token and never creates or changes them ([details](system-design.md#login-from-milestone-6)).
 
 - [ ] **6.1 Keycloak in Compose.** A development realm as an importable file: test people, roles, two calling services.
   Finished when: `docker compose up` gives a working realm without clicking.
-- [ ] **6.2 Tokens on the API.** Bearer tokens on `/api/**`: issuer, expiry, audience, roles.
-  Finished when: an expired token, a wrong audience and a wrong issuer all give 401.
+- [ ] **6.2 Tokens on the API.** Bearer tokens on `/api/**`: signature, issuer, expiry, audience, and roles from the place named in the settings.
+  Finished when: a wrong signature, an expired token, a wrong audience and a wrong issuer all give 401, and roles are read correctly from a Keycloak token and from a token with a plain top-level `roles` list, by changing only settings.
 - [ ] **6.3 SDK login.** Client credentials, and the starter's ID (`sub`) from the current login.
   Finished when: the test lending application starts a workflow with real tokens.
 - [ ] **6.4 Browser login for pages,** with session and CSRF protection.
